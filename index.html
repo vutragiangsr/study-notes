@@ -75,7 +75,7 @@
   .sec .tools { top:-4px; }
   .n-title { border:none; outline:none; width:calc(100% - 140px); font-size:16px; font-weight:600; padding:0; background:none; }
   .n-vi { border:none; outline:none; width:100%; font-size:13px; color:var(--mute); padding:0; background:none; }
-  .n-title::placeholder, .n-vi::placeholder, .s-title::placeholder, .s-vi::placeholder { color:#c4c9cf; font-weight:400; }
+  .n-title::placeholder, .n-vi::placeholder, .s-title::placeholder, .s-vi::placeholder { color:#707075; font-weight:400; }
   figure { margin:10px 0; text-align:center; position:relative; }
   figure img { max-width:80%; border:1px solid #d0d7de; border-radius:6px; box-shadow:0 1px 0 rgba(0,0,0,.04); }
   figure .img-tools { position:absolute; top:6px; right:calc(10% + 6px); display:none; gap:4px; }
@@ -87,7 +87,7 @@
   .callout:hover { background:#f6f8fa; }
   .callout .lbl { color:var(--note); font-weight:600; font-size:14px; display:flex; align-items:center; gap:6px; }
   .callout p { margin:.35em 0; }
-  .callout .ph { color:#b1b8c0; }
+  .callout .ph { color:#6a6a6f; }
   .note.active .callout { background:#f6f8fa; }
 
   .editor { margin:6px 0 0; border:1px solid #d0d7de; border-radius:8px; overflow:hidden; box-shadow:0 0 0 3px var(--accbg); }
@@ -148,7 +148,7 @@
   @keyframes sp { to { transform:rotate(360deg); } }
   /* ================= Giao diện kiểu Apple ================= */
   :root {
-    --bg:#ffffff; --side:rgba(242,242,247,.82); --line:rgba(60,60,67,.12); --ink:#1d1d1f; --mute:#6e6e73; --soft:#8e8e93;
+    --bg:#ffffff; --side:rgba(242,242,247,.82); --line:rgba(60,60,67,.12); --ink:#1d1d1f; --mute:#6e6e73; --soft:#707075;
     --acc:#007aff; --accbg:rgba(0,122,255,.10); --note:#007aff;
     --ok:#248a3d; --okbg:rgba(52,199,89,.16); --warn:#b25000; --warnbg:rgba(255,149,0,.16); --bad:#d70015; --badbg:rgba(255,59,48,.12);
     --glass:rgba(255,255,255,.72); --shadow:0 1px 2px rgba(0,0,0,.06), 0 8px 28px rgba(0,0,0,.08);
@@ -236,7 +236,7 @@
   .rich { outline:none; min-height:1.6em; }
   .callout.editing { background:#fff !important; box-shadow:0 0 0 1px rgba(0,122,255,.45), 0 0 0 4px var(--accbg); border-left-color:var(--acc); cursor:text; }
   .rich { position:relative; }
-  .callout.editing .rich:empty::before, .callout.editing .rich:has(> p:only-child > br:only-child)::before { content:attr(data-ph); position:absolute; top:.3em; left:0; color:#b0b0b8; pointer-events:none; }
+  .callout.editing .rich:empty::before, .callout.editing .rich:has(> p:only-child > br:only-child)::before { content:attr(data-ph); position:absolute; top:.3em; left:0; color:#6a6a6f; pointer-events:none; }
   .rich p { margin:.3em 0; }
   .rich h3 { font-size:17px; font-weight:700; margin:.6em 0 .2em; letter-spacing:-.01em; }
   .rich ul, .rich ol { margin:.3em 0; padding-left:1.5em; }
@@ -291,6 +291,37 @@
   #bookList button:hover { background:rgba(120,120,128,.12); }
   #bookList .muted { padding:2px 12px; }
 
+  /* ---------- v8: tiêu đề tự xuống dòng, cửa sổ hẹp ---------- */
+  [hidden] { display:none !important; }
+  textarea.t { display:block; font-family:inherit; resize:none; overflow:hidden; field-sizing:content; line-height:1.3; }
+  textarea.t.lec-title { line-height:1.2; }
+  .sec textarea.t { border:none; outline:none; width:100%; background:none; padding:1px 2px; }
+  .sec .s-row textarea.t { min-width:0; }
+  .note .tools { top:-18px; }
+  .sec { margin-bottom:20px; }   /* chừa chỗ cho thanh công cụ của note đầu mục */
+  .n-title { width:100%; }
+  .n-vi, .sec .s-vi { color:#48484a; }
+  .sum, button.chk, .topbar button { white-space:nowrap; flex:none; }
+  #status { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #lectureList div { white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-height:1.35; margin-bottom:2px; }
+  .welcome .go { display:flex; flex-direction:column; gap:10px; width:max-content; max-width:100%; margin:22px auto 0; }
+  .welcome .go button { padding:10px 26px; font-size:15px; border-radius:10px; }
+  @media screen and (max-width:900px) {
+    aside { position:fixed; left:0; top:0; z-index:25; background:rgba(242,242,247,.97); box-shadow:0 0 40px rgba(0,0,0,.18); }
+    body.side-hidden aside { box-shadow:none; visibility:hidden; transition:margin-left .28s cubic-bezier(.4,0,.2,1), visibility 0s .28s; }
+    .footbar { display:none; }
+    .topbar { padding:8px 12px; flex-wrap:wrap; }
+    .topbar .keys { display:none; }
+    .topbar button { padding:5px 9px; font-size:13px; }
+    .page { padding:12px 24px 80px; }
+    .lec-title { font-size:26px; }
+    .sec .s-row { flex-wrap:wrap; }
+    .sec .s-row textarea.s-vi { flex:1 1 180px !important; }
+    #wrap.with-panel { margin-right:0; }
+    #panel { width:min(420px, 100vw); }
+  }
+  @media screen and (max-width:560px) { #btnSave { display:none; } #status { order:9; flex:1 0 100%; } #status:empty { display:none; } #btnSide { margin-right:auto; } }
+
   /* ---------- in / xuất PDF ---------- */
   @page { size: A4; margin: 16mm 14mm; }
   @media print {
@@ -299,7 +330,7 @@
     aside, .topbar, .footbar, .tools, .adders, .dropzone-hint, .add-img, .img-tools, #panel, #mathPop, #ac, dialog, .editor, .sec [data-a=check], .ML__keyboard, .MLK__backdrop { display:none !important; }
     #wrap { height:auto; overflow:visible; margin:0 !important; }
     .page { max-width:none; padding:0; }
-    .page input { display:none !important; }
+    .page textarea.t { display:none !important; }
     .pcopy { display:block !important; }
     .pcopy.lec-title { font-size:22pt; font-weight:700; }
     .pcopy.n-title, .pcopy.s-title { width:auto; }
@@ -320,11 +351,8 @@
 <body>
 
 <aside>
-  <div class="brand">📒 StudyBoard-DIY <span style="font-weight:400;color:#8c959f;font-size:12px">v7</span></div>
-  <div class="side-sec" id="folderBox">
-    <button class="primary" id="btnOpen" style="width:100%">📁 Mở thư mục dự án</button>
-    <button id="btnReopen" style="width:100%; margin-top:6px; display:none"></button>
-  </div>
+  <div class="brand">📒 StudyBoard-DIY <span style="font-weight:400;color:#8c959f;font-size:12px">v8</span></div>
+  <div class="side-sec" id="folderBox"></div>
   <div class="side-label">Khoá học <button class="flat" id="btnNewCourse" title="Thêm khoá học" hidden>＋</button></div>
   <div class="side-sec"><select id="selCourse" disabled><option>—</option></select></div>
   <div class="side-label">Bài giảng <button class="flat" id="btnNewLecture" title="Thêm bài giảng" hidden>＋</button></div>
@@ -341,12 +369,13 @@
     <button id="btnReviewAll" hidden title="AI nhận xét mọi note chưa được nhận xét (hoặc đã sửa sau lần nhận xét)">✨ Nhận xét cả bài</button>
     <button id="btnTitles" hidden title="AI đặt tiêu đề Anh/Việt và chia mục cho các note còn trống">✨ AI đặt tiêu đề</button>
     <button id="btnPdf" hidden title="In hoặc lưu bài này thành PDF">🖨 Xuất PDF</button>
-    <button id="btnSave" hidden>Lưu <kbd>Ctrl</kbd>+<kbd>S</kbd></button>
+    <button id="btnSave" hidden>Lưu <span class="keys"><kbd>Ctrl</kbd>+<kbd>S</kbd></span></button>
   </div>
   <div class="page" id="page">
     <div class="welcome">
       <h2>Chào bạn 👋</h2>
-      <p>Bấm <b>📁 Mở thư mục dự án</b> ở bên trái và chọn thư mục ghi chú của bạn (thư mục có <code>src/</code>, hoặc một thư mục trống).</p>
+      <p>Chọn thư mục ghi chú của bạn: thư mục có <code>src/</code>, hoặc một thư mục trống nếu mới bắt đầu.</p>
+      <div class="go"><button class="primary" id="btnReopen" hidden></button><button class="primary" id="btnOpen">📁 Mở thư mục ghi chú</button></div>
     </div>
   </div>
 </div>
@@ -379,7 +408,7 @@
 <dialog id="dlgSettings">
   <div class="d-body">
     <h3 style="margin-top:0">⚙️ Gemini</h3>
-    <p class="muted">API key tạo miễn phí bằng tài khoản Google của bạn tại <b>aistudio.google.com/apikey</b>. Key chỉ lưu trong trình duyệt này, không ghi vào thư mục dự án.</p>
+    <p class="muted">API key tạo miễn phí bằng tài khoản Google của bạn tại <b>aistudio.google.com/apikey</b>. Key chỉ lưu trong trình duyệt này, không ghi vào thư mục ghi chú.</p>
     <input type="password" id="inKey" placeholder="AIza...">
     <p style="margin:14px 0 4px">Model</p>
     <div class="row"><select id="inModel" aria-label="Model"></select><button id="btnModels">↻ Tải lại</button></div>
@@ -418,7 +447,7 @@ async function kvGet(k) { try { const db = await idb(); return await new Promise
 
 (async () => {
   const h = await kvGet("root");
-  if (h) { const b = $("#btnReopen"); b.style.display = "block"; b.textContent = "↩︎ Mở lại “" + h.name + "”";
+  if (h) { const b = $("#btnReopen"); b.hidden = false; $("#btnOpen").className = ""; $("#btnOpen").textContent = "📁 Mở thư mục khác"; b.textContent = "↩︎ Mở lại “" + h.name + "”";
     b.onclick = async () => { if ((await h.requestPermission({ mode: "readwrite" })) === "granted") useRoot(h); }; }
 })();
 
@@ -455,7 +484,8 @@ async function loadCourses(pick) {
 $("#selCourse").onchange = async e => { if (await leaveOk()) openCourse(e.target.value); else e.target.value = courseSlug; };
 
 function showWelcomeNoCourse() {
-  $("#page").innerHTML = `<div class="welcome"><h2>Tạo khoá học đầu tiên</h2><p>Bấm <b>＋</b> cạnh “Khoá học” ở bên trái.</p></div>`;
+  $("#page").innerHTML = `<div class="welcome"><h2>Tạo khoá học đầu tiên</h2><p>Mỗi khoá là một nhóm bài giảng, ví dụ “MIT 18.06 Linear Algebra”.</p><div class="go"><button class="primary" id="goCourse">＋ Tạo khoá học</button></div></div>`;
+  $("#goCourse").onclick = () => $("#btnNewCourse").click();
 }
 
 async function openCourse(slug) {
@@ -465,7 +495,7 @@ async function openCourse(slug) {
   const files = [...$("#lectureList").children].map(d => d.dataset.f);
   const last = localStorage.getItem("lastLecture:" + slug);
   if (files.length) await openLecture(files.includes(last) ? last : files.at(-1));
-  else { lec = null; $("#page").innerHTML = `<div class="welcome"><h2>Khoá này chưa có bài</h2><p>Bấm <b>＋</b> cạnh “Bài giảng” để tạo bài đầu tiên.</p></div>`; }
+  else { lec = null; $("#page").innerHTML = `<div class="welcome"><h2>Khoá này chưa có bài</h2><div class="go"><button class="primary" id="goLecture">＋ Tạo bài đầu tiên</button></div></div>`; $("#goLecture").onclick = () => $("#btnNewLecture").click(); }
 }
 
 async function refreshLectureList() {
@@ -491,6 +521,7 @@ async function openLecture(f) {
     blocks.push({ type: "note", id: uid(), title: n.title === "(chưa đặt tiêu đề)" ? "" : (n.title || ""), title_vi: n.title_vi || "", images: n.images || (n.image ? [n.image] : []), note: n.note || "", check: n.check || null });
   }
   for (const s of d.empty_sections || []) blocks.push({ type: "sec", id: uid(), title: s.title, title_vi: s.title_vi || "", check: null });
+  if (narrow.matches) setSide(true);
   lec = { title: d.title || f, blocks, looseCheck: checks[""] || null };
   activeId = null; dirty = false; setStatus("");
   $("#btnSave").hidden = false; $("#btnTitles").hidden = false; $("#btnReviewAll").hidden = false; $("#btnPdf").hidden = false;
@@ -600,14 +631,18 @@ async function showBooks(h) {
 }
 kvGet("books").then(h => { if (h) showBooks(h); });
 $("#btnSave").onclick = save;
-const setSide = hidden => { document.body.classList.toggle("side-hidden", hidden); localStorage.setItem("sideHidden", hidden ? "1" : ""); };
-setSide(localStorage.getItem("sideHidden") === "1");
+/* cửa sổ hẹp: thanh bên nổi lên trên và tự thu lại; chỉ nhớ lựa chọn khi cửa sổ rộng */
+const narrow = matchMedia("(max-width:900px)");
+const setSide = hidden => { document.body.classList.toggle("side-hidden", hidden); if (!narrow.matches) localStorage.setItem("sideHidden", hidden ? "1" : ""); };
+const fitSide = () => setSide(narrow.matches || localStorage.getItem("sideHidden") === "1");
+narrow.addEventListener("change", fitSide); fitSide();
+$("#wrap").addEventListener("click", e => { if (narrow.matches && !e.target.closest("#btnSide")) setSide(true); });
 $("#btnSide").onclick = () => setSide(!document.body.classList.contains("side-hidden"));
 document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "\\") { e.preventDefault(); $("#btnSide").click(); } });
 /* khi in: thay ô nhập bằng chữ thường để tiêu đề dài tự xuống dòng */
 window.addEventListener("beforeprint", () => {
   document.querySelectorAll(".pcopy").forEach(d => d.remove());
-  document.querySelectorAll(".page input").forEach(i => {
+  document.querySelectorAll(".page textarea.t").forEach(i => {
     if (!i.value.trim()) return;
     const d = document.createElement("div"); d.className = "pcopy " + i.className; d.style.display = "none"; d.textContent = i.value; i.after(d);
   });
@@ -1003,12 +1038,19 @@ function newSection() {
   const el = document.querySelector(`[data-id="${s.id}"] .s-title`); el?.focus(); el?.scrollIntoView({ block: "center", behavior: "smooth" });
 }
 
+/* ô tiêu đề là textarea để tự xuống dòng, nhưng nội dung luôn là một dòng */
+$("#page").addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing && !e.ctrlKey && !e.metaKey && e.target.matches("textarea.t")) e.preventDefault(); });
+$("#page").addEventListener("input", e => {
+  const t = e.target; if (!t.matches?.("textarea.t") || !/[\r\n]/.test(t.value)) return;
+  const at = t.selectionStart; t.value = t.value.replace(/[\r\n]/g, " "); t.setSelectionRange(at, at);
+}, true);
+
 function render(scrollToActive) {
   const page = $("#page");
   if (!lec) return;
   const notes = lec.blocks.filter(b => b.type === "note");
   page.innerHTML = `
-    <input class="lec-title" value="${esc(lec.title)}" placeholder="Tên bài giảng">
+    <textarea rows="1" class="t lec-title" placeholder="Tên bài giảng">${esc(lec.title)}</textarea>
     <div class="lec-meta">📊 ${notes.length} note · ${notes.reduce((a, n) => a + n.images.length, 0)} ảnh</div>
     <div id="blocks"></div>
     ${notes.length ? "" : `<div class="dropzone-hint">📋 Chụp màn hình bài giảng rồi nhấn <kbd>Ctrl</kbd>+<kbd>V</kbd> (hoặc kéo thả ảnh vào đây) để tạo note đầu tiên</div>`}
@@ -1050,8 +1092,8 @@ function looseHead() {
 function secEl(s) {
   const el = document.createElement("div"); el.className = "sec"; el.dataset.id = s.id;
   el.innerHTML = `${toolsHtml()}
-    <input class="s-title" value="${esc(s.title)}" placeholder="Tên mục (tiếng Anh)">
-    <div class="s-row"><input class="s-vi" value="${esc(s.title_vi)}" placeholder="Tên mục tiếng Việt" style="flex:1">
+    <textarea rows="1" class="t s-title" placeholder="Tên mục (tiếng Anh)">${esc(s.title)}</textarea>
+    <div class="s-row"><textarea rows="1" class="t s-vi" placeholder="Tên mục tiếng Việt" style="flex:1">${esc(s.title_vi)}</textarea>
       ${sectionSummary(notesOfSection(s))}
       <button class="chk" data-a="check" title="AI nhận xét từng note trong mục này">✨ Nhận xét mục này</button></div>`;
   el.querySelector(".s-title").oninput = e => { s.title = e.target.value; markDirty(); };
@@ -1068,8 +1110,8 @@ function noteEl(n) {
   const el = document.createElement("div"); el.className = "note" + (n.id === activeId ? " active" : ""); el.dataset.id = n.id;
   const editing = n.id === activeId;
   el.innerHTML = `${toolsHtml(`<button class="flat" data-a="rev" title="AI nhận xét cách bạn hiểu note này">✨ Nhận xét</button><button class="flat" data-a="img" title="Thêm ảnh vào note này">＋ Ảnh</button><button class="flat" data-a="sec" title="Bắt đầu mục mới từ note này">§</button>`)}
-    <input class="n-title" value="${esc(n.title)}" placeholder="Tiêu đề (để trống — ✨ AI sẽ đặt)">
-    <input class="n-vi" value="${esc(n.title_vi)}" placeholder="Tiêu đề tiếng Việt">
+    <textarea rows="1" class="t n-title" placeholder="Tiêu đề (để trống — ✨ AI sẽ đặt)">${esc(n.title)}</textarea>
+    <textarea rows="1" class="t n-vi" placeholder="Tiêu đề tiếng Việt">${esc(n.title_vi)}</textarea>
     <figure></figure>
     ${editing ? `<div class="etools">
         <button data-cmd="bold" title="Đậm (Cmd/Ctrl+B)"><b>B</b></button>

@@ -11,7 +11,7 @@ Repo này **chỉ chứa trình soạn**, không chứa ghi chú của ai. Ghi c
 1. **Settings → Pages → Source: GitHub Actions**.
 2. Tab **Actions** → workflow **Deploy editor to GitHub Pages** → **Run workflow**.
 3. Mở `https://<tên-bạn>.github.io/studyboard-editor/` bằng Chrome hoặc Edge → bấm **Cài đặt app** ở cuối thanh địa chỉ.
-4. Trong app: **📁 Mở thư mục dự án** → chọn **thư mục repo ghi chú** của bạn (thư mục có `src/`).
+4. Trong app: **📁 Mở thư mục ghi chú** → chọn **thư mục repo ghi chú** của bạn (thư mục có `src/`).
 
 ## File được lưu thế nào
 
