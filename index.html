@@ -374,7 +374,7 @@
   .course .c-name { font-weight:600; font-size:15.5px; } .course.on .c-name { font-weight:800; }
   #lectureList .lecture[data-f] { background:color-mix(in srgb, var(--cb) 62%, white); border-radius:10px; margin-bottom:5px; padding:8px 12px; }
   #lectureList .lecture[data-f]:hover { background:var(--cb); }
-  #lectureList .lecture.on { background:color-mix(in srgb, var(--c) 38%, white); }
+  #lectureList .lecture.on { background:color-mix(in srgb, var(--c) 60%, white); }
   .gal { columns:220px; column-gap:16px; }
   .gal button { display:block; width:100%; padding:0; margin:0 0 16px; border-radius:14px; overflow:hidden; background:var(--cb); box-shadow:0 2px 12px rgba(30,35,60,.10); break-inside:avoid; min-height:60px; }
   .gal img { width:100%; display:block; } .gal button span { display:block; text-align:left; padding:8px 12px; font-size:12.5px; font-weight:700; color:#33343f; }
@@ -598,7 +598,7 @@ async function useRoot(h) {
 }
 
 /* =============== danh mục: mọi khoá và bài, cho thanh bên + trang chủ =============== */
-const PALETTE = [["#ef9430", "#f5d2b0"], ["#4fa19a", "#bcd8d8"], ["#b0104f", "#dba3bd"], ["#4f74d9", "#c0cff5"], ["#45b384", "#b8e2d0"], ["#8a5cc7", "#d6c5ee"], ["#e8bd4b", "#f5e6bf"], ["#ab1414", "#d9a5a5"]];
+const PALETTE = [["#f2d06b", "#fbeab0"], ["#9dd39d", "#d3edd3"], ["#9dbdf5", "#d5e3fc"], ["#f2a5b0", "#fad5da"], ["#c6a3e3", "#e8d6f5"], ["#f5b98a", "#fce0cb"], ["#8fd0cf", "#cfecea"], ["#b3b9d6", "#e0e3f0"]];
 const store = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const colors = store("courseColors", {}), favs = new Set(store("favorites", []));
 let index = [], view = { kind: "recent" }, nav = 0;
