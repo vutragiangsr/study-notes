@@ -289,7 +289,7 @@
 
   dialog select { flex:1; min-width:0; border:none; background:rgba(120,120,128,.12); border-radius:10px; padding:7px 10px; }
   .row { display:flex; gap:8px; }
-  #btnSettings.has-new::after { content:"new model"; margin-left:6px; font-size:11px; background:var(--acc); color:#fff; border-radius:999px; padding:1px 7px; }
+  #btnSettings.has-new::after { content:"new"; margin-left:4px; font-size:11px; background:var(--acc); color:#fff; border-radius:999px; padding:1px 7px; }
   #bookList { max-height:28vh; overflow:auto; padding:0 6px 10px; }
   #bookList button { display:block; width:100%; text-align:left; background:none; font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #bookList button:hover { background:rgba(120,120,128,.12); }
@@ -363,18 +363,29 @@
   .lecture { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; width:100%; text-align:left; background:none; font-weight:600; font-size:13.5px; line-height:1.35; padding:6px 10px; margin-bottom:2px; }
   .lecture.on { background:var(--c); background:color-mix(in srgb, var(--c) 24%, white); font-weight:800; }
   .lecture.add { color:var(--mute); }
-  .side-foot button { font-weight:700; }
+  .ic { width:23px; height:23px; flex:none; }
+  .brand #btnSettings { margin-left:auto; color:#4a4d5a; align-items:center; }
+  .nav { font-size:16px; } .nav.on { font-weight:800; }
+  .nav:not(.on) { font-weight:600; }
+  #search { padding-left:36px; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23555b6b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.500' cy='10.500' r='6.500'/%3E%3Cpath d='M15.500 15.500L20.500 20.500'/%3E%3C/svg%3E") 11px center/18px no-repeat; }
+  .course .c-name { font-weight:600; font-size:15.5px; } .course.on .c-name { font-weight:800; }
+  #lectureList .lecture[data-f] { background:color-mix(in srgb, var(--cb) 62%, white); border-radius:10px; margin-bottom:5px; padding:8px 12px; }
+  #lectureList .lecture[data-f]:hover { background:var(--cb); }
+  #lectureList .lecture.on { background:color-mix(in srgb, var(--c) 38%, white); }
+  .gal { columns:220px; column-gap:16px; }
+  .gal button { display:block; width:100%; padding:0; margin:0 0 16px; border-radius:14px; overflow:hidden; background:var(--cb); box-shadow:0 2px 12px rgba(30,35,60,.10); break-inside:avoid; min-height:60px; }
+  .gal img { width:100%; display:block; } .gal button span { display:block; text-align:left; padding:8px 12px; font-size:12.5px; font-weight:700; color:#33343f; }
 
   .page.home { max-width:1120px; padding:10px 36px 60px; }
-  .home h1 { font-size:34px; font-weight:900; margin:6px 0 2px; letter-spacing:-.01em; overflow-wrap:anywhere; }
+  .home h1 { font-size:38px; font-weight:900; margin:6px 0 2px; letter-spacing:-.01em; overflow-wrap:anywhere; }
   .tabs { display:flex; gap:22px; margin-bottom:22px; }
   .tabs button { background:none; border-radius:0; padding:6px 0; font-size:16px; font-weight:800; color:#70778a; border-bottom:3px solid transparent; }
   .tabs button.on { color:var(--ink); border-color:var(--acc); }
-  .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:24px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:28px; }
   .cardbox { position:relative; }
   .card { display:flex; flex-direction:column; width:100%; height:100%; padding:0; text-align:left; background:#fff; border-radius:16px; overflow:hidden; box-shadow:0 1px 3px rgba(30,35,60,.10), 0 6px 20px rgba(30,35,60,.08); transition:transform .15s, box-shadow .15s; }
   .card:hover { background:#fff; transform:translateY(-3px); box-shadow:0 2px 5px rgba(30,35,60,.12), 0 14px 32px rgba(30,35,60,.13); }
-  .thumb { height:180px; flex:none; width:100%; background:#fff; overflow:hidden; border-bottom:1px solid var(--line); }
+  .thumb { height:225px; flex:none; width:100%; background:#fff; overflow:hidden; border-bottom:1px solid var(--line); }
   .thumb img { width:100%; height:100%; object-fit:cover; object-position:top; display:block; }
   .thumb.paper { padding:20px 54px 0 20px; font-weight:600; font-size:13px; line-height:24px; color:#4b4d5c; white-space:pre-line; overflow-wrap:anywhere;
     background:repeating-linear-gradient(transparent 0 23px, #e6e9f2 23px 24px) 0 20px, color-mix(in srgb, var(--cb) 35%, white); }
@@ -420,12 +431,13 @@
 <body class="no-root">
 
 <aside>
-  <div class="brand"><img src="icon.svg" alt="" width="36" height="36">Study Notes</div>
+  <div class="brand"><img src="icon.svg" alt="" width="36" height="36"><span>Study Notes</span><button class="icon" id="btnSettings" title="Gemini settings" aria-label="Gemini settings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8l1.6 2.6 3-.6.6 3 2.6 1.6-1.4 2.6 1.4 2.6-2.6 1.6-.6 3-3-.6L12 21.2l-1.6-2.6-3 .6-.6-3-2.6-1.6L5.600 12 4.200 9.400l2.600-1.600.600-3 3 .600z"/></svg></button></div>
   <div class="side-sec" id="folderBox"></div>
-  <div id="searchBox"><input id="search" type="search" placeholder="🔍 Search" aria-label="Search all notes"></div>
+  <div id="searchBox"><input id="search" type="search" placeholder="Search" aria-label="Search all notes"></div>
   <div id="navs">
-    <button class="nav" id="navHome"><span>📝</span><span>Notes</span><span id="cntAll"></span></button>
-    <button class="nav" id="navFav"><span>⭐</span><span>Favorites</span><span id="cntFav"></span></button>
+    <button class="nav" id="navHome"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M3 7.500h3.500M3 12h3.500M3 16.500h3.500M10.500 15.500l.500-2.500 5-5 2 2-5 5z"/></svg><span>Notes</span><span id="cntAll"></span></button>
+    <button class="nav" id="navGal"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="3"/><circle cx="9" cy="9" r="1.700"/><path d="M4 17l5-4.500 3.500 3 3.500-3.500 4.500 4.500"/></svg><span>Gallery</span><span></span></button>
+    <button class="nav" id="navFav"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.800z"/></svg><span>Favorites</span><span id="cntFav"></span></button>
   </div>
   <div id="courseBox">
     <div class="side-label">Courses <button class="flat" id="btnNewCourse" title="Add course" aria-label="Add course">＋</button></div>
@@ -433,7 +445,6 @@
   </div>
   <div class="side-label">Books <button class="flat" id="btnBooks" title="Choose the folder with your books (shared by all courses)">Choose folder</button></div>
   <div id="bookList"></div>
-  <div class="side-foot"><button id="btnSettings">⚙️ Gemini</button></div>
 </aside>
 
 <div id="wrap">
@@ -451,7 +462,7 @@
     <div class="welcome">
       <img class="bear" src="icon.svg" alt="">
       <h2>Welcome 👋</h2>
-      <p>Choose your notes folder: one that contains <code>src/</code>, or an empty folder if you are just starting.</p>
+      <p>Choose your notes folder: the one with all your courses, or an empty folder if you are just starting.</p>
       <div class="go"><button class="primary" id="btnReopen" hidden></button><button class="primary" id="btnOpen">📁 Open notes folder</button></div>
     </div>
   </div>
@@ -554,10 +565,23 @@ $("#btnOpen").onclick = async () => {
   if (await useRoot(h)) await kvSet("root", h);
 };
 
+/* Thư mục ghi chú tên gì cũng được (src, study_note…): nhận ra nhờ bên trong có các khoá với _course.yaml */
+async function hasFile(dir, name) { try { await dir.getFileHandle(name); return true; } catch { return false; } }
+async function findNotes(h) {
+  const dirs = async d => (await entries(d)).filter(([n, x]) => x.kind === "directory" && !n.startsWith(".")).map(([, x]) => x);
+  const holds = async d => { for (const x of await dirs(d)) if (await hasFile(x, "_course.yaml")) return true; return false; };
+  if (await hasFile(h, "_course.yaml")) return "course";
+  const kids = (await dirs(h)).sort((a, b) => (b.name === "src") - (a.name === "src"));
+  if (h.name === "src" || await holds(h)) return h;
+  for (const k of kids) if (await holds(k)) return k;
+  return kids.find(k => k.name === "src") || null;
+}
+
 async function useRoot(h) {
   /* chọn nhầm chính thư mục src thì vẫn dùng được; thư mục lạ thì hỏi trước khi tạo src */
-  let src = null; try { src = await h.getDirectoryHandle("src"); } catch {}
-  if (!src && h.name === "src") src = h;
+  const found = await findNotes(h);
+  if (found === "course") { alert(`“${h.name}” is a single course. Please choose the folder above it.`); return false; }
+  const src = found;
   if (!src && (await entries(h)).some(([n]) => !n.startsWith(".")) && !confirm(`“${h.name}” has no Study Notes files. Start a new notes folder here?\n\nChoose Cancel to pick your existing notes folder instead.`)) return false;
   srcDir = src || await h.getDirectoryHandle("src", { create: true }); rootDir = h;
   $("#folderBox").innerHTML = `<div class="muted" style="padding:2px 6px">📁 ${esc(h.name)}</div>`;
@@ -567,7 +591,7 @@ async function useRoot(h) {
 }
 
 /* =============== danh mục: mọi khoá và bài, cho thanh bên + trang chủ =============== */
-const PALETTE = [["#e08a2e", "#fbdfc0"], ["#2f9e8f", "#c5e6e1"], ["#c2407e", "#f3cfe0"], ["#4f74d9", "#d3defa"], ["#4c9a4f", "#d2ecd0"], ["#8a5cc7", "#e3d6f5"], ["#c9a21a", "#f7eab8"], ["#cc4b48", "#f6d0ce"]];
+const PALETTE = [["#ef9430", "#f5d2b0"], ["#4fa19a", "#bcd8d8"], ["#b0104f", "#dba3bd"], ["#4f74d9", "#c0cff5"], ["#45b384", "#b8e2d0"], ["#8a5cc7", "#d6c5ee"], ["#e8bd4b", "#f5e6bf"], ["#ab1414", "#d9a5a5"]];
 const store = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const colors = store("courseColors", {}), favs = new Set(store("favorites", []));
 let index = [], view = { kind: "recent" }, nav = 0;
@@ -585,7 +609,7 @@ const plain = t => String(t || "").replace(/<[^>]+>/g, "").replace(/\$\$?|\*\*|[
 async function readLecture(dir, f, h) {
   const file = await h.getFile(); let d = {}; try { d = jsyaml.load(await file.text()) || {}; } catch {}
   const notes = Array.isArray(d.notes) ? d.notes : [];
-  return { f, title: String(d.title || f), mod: file.lastModified, n: notes.length, img: notes.map(x => x.image || x.images?.[0]).find(Boolean) || "",
+  return { f, title: String(d.title || f), mod: file.lastModified, n: notes.length, img: notes.map(x => x.image || x.images?.[0]).find(Boolean) || "", imgs: notes.flatMap(x => x.images || (x.image ? [x.image] : [])),
     text: notes.map(x => plain(x.note)).filter(Boolean).join("\n").slice(0, 260), find: fold([d.title, ...notes.flatMap(x => [x.section, x.section_vi, x.title, x.title_vi, x.note])].join("\n")) };
 }
 async function buildIndex() {
@@ -604,6 +628,7 @@ function drawSide() {
   const all = allLectures(), cur = openSlug();
   $("#cntAll").textContent = all.length || ""; $("#cntFav").textContent = all.filter(l => favs.has(favKey(l.slug, l.f))).length || "";
   $("#navHome").classList.toggle("on", !lec && (view.kind === "recent" || view.kind === "all")); $("#navFav").classList.toggle("on", !lec && view.kind === "fav");
+  $("#navGal").classList.toggle("on", !lec && view.kind === "gal");
   const box = $("#courseList"), top = box.scrollTop;
   box.innerHTML = index.map(c => `<div style="${colorOf(c.slug)}"><div class="course${c.slug === cur ? " on" : ""}" data-s="${esc(c.slug)}"><button class="dot" title="Change color" aria-label="Change color of ${esc(c.title)}"></button><button class="c-name"><span>${esc(c.title)}</span><span>${c.lectures.length || ""}</span></button></div>
     ${c.slug === cur ? `<div id="lectureList">${c.lectures.map(l => `<button class="lecture${lec && l.f === lectureFile ? " on" : ""}" data-f="${esc(l.f)}" title="${esc(l.title)}">${esc(l.title)}</button>`).join("")}<button class="lecture add" id="btnNewLecture">＋ New lecture</button></div>` : ""}</div>`).join("");
@@ -655,6 +680,7 @@ function drawHome() {
   const words = q.split(/\s+/).filter(Boolean);
   const list = q ? all.filter(l => { const t = l.find + "\n" + fold(l.course); return words.every(w => t.includes(w)); }).sort(byNew)
     : c ? all.filter(l => l.slug === c.slug) : view.kind === "fav" ? all.filter(l => favs.has(favKey(l.slug, l.f))).sort(byNew) : view.kind === "all" ? all : all.sort(byNew).slice(0, 12);
+  if (!q && view.kind === "gal") { drawGallery(page, all); return; }
   const head = q ? "Search results" : c ? c.title : view.kind === "fav" ? "Favorites" : view.kind === "all" ? "All Notes" : "Recent Notes";
   const none = q ? ["🔎", "Nothing found. Try another word."] : view.kind === "fav" ? ["⭐", "No favorites yet. Click the star on a card to add one."] : ["🌱", c ? "No lectures here yet." : "No lectures yet."];
   page.innerHTML = `<h1>${esc(head)}</h1>
@@ -670,21 +696,32 @@ function drawHome() {
     if (l.img) drawThumb(e.querySelector(".thumb"), l);
   });
 }
+function drawGallery(page, all) {
+  const pics = all.sort((a, b) => b.mod - a.mod).flatMap(l => l.imgs.map(img => ({ ...l, img })));
+  page.innerHTML = `<h1>Gallery</h1><div class="tabs"></div>` + (pics.length ? `<div class="gal">${pics.map(l => `<button style="${colorOf(l.slug)}"><i></i><span>${esc(l.title)}</span></button>`).join("")}</div>` : `<div class="nothing"><div>🖼️</div><p>Images you paste into notes show up here.</p></div>`);
+  /* chỉ nạp ảnh khi sắp cuộn tới */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); const l = pics[+e.target.dataset.i];
+    thumbUrl(l).then(u => { e.target.querySelector("i").innerHTML = `<img src="${u}" alt="">`; }).catch(() => e.target.remove()); }), { root: $("#wrap"), rootMargin: "400px" });
+  page.querySelectorAll(".gal button").forEach((b, i) => { b.dataset.i = i; b.onclick = () => goLecture(pics[i].slug, pics[i].f); io.observe(b); });
+}
 function cardHtml(l) {
   const on = favs.has(favKey(l.slug, l.f)), url = thumbs.get(l.slug + "/" + l.img);
-  const thumb = l.img ? `<span class="thumb">${url ? `<img src="${url}" alt="">` : ""}</span>` : l.text ? `<span class="thumb paper">${esc(l.text)}</span>` : `<span class="thumb empty">🌱</span>`;
+  const thumb = l.img ? `<span class="thumb">${url ? `<img src="${url}" alt="">` : ""}</span>` : l.text ? `<span class="thumb paper">${esc(l.text)}</span>` : `<span class="thumb paper"></span>`;
   return `<div class="cardbox" style="${colorOf(l.slug)}"><button class="card">${thumb}<span class="c-body"><span class="c-title">${esc(l.title)}</span>
     <span class="c-meta"><span>${count(l.n, "note")} · ${new Date(l.mod).toLocaleDateString("en", { month: "short", day: "numeric" })}</span><span class="tag">${esc(l.course)}</span></span></span></button>
     <button class="star${on ? " on" : ""}" aria-pressed="${on}" title="${on ? "Remove from favorites" : "Add to favorites"}" aria-label="${on ? "Remove from favorites" : "Add to favorites"}">${on ? "★" : "☆"}</button></div>`;
 }
+async function thumbUrl(l) {
+  const k = l.slug + "/" + l.img; if (thumbs.has(k)) return thumbs.get(k);
+  let dir = await srcDir.getDirectoryHandle(l.slug); const p = l.img.split("/"), name = p.pop(); for (const x of p) dir = await dir.getDirectoryHandle(x);
+  const u = URL.createObjectURL(await (await dir.getFileHandle(name)).getFile()); thumbs.set(k, u); return u;
+}
 async function drawThumb(el, l) {
-  const k = l.slug + "/" + l.img; if (thumbs.has(k)) return;
-  try {
-    let dir = await srcDir.getDirectoryHandle(l.slug); const p = l.img.split("/"), name = p.pop(); for (const x of p) dir = await dir.getDirectoryHandle(x);
-    const u = URL.createObjectURL(await (await dir.getFileHandle(name)).getFile()); thumbs.set(k, u); el.innerHTML = `<img src="${u}" alt="">`;
-  } catch { el.className = "thumb empty"; el.textContent = "🖼️"; }
+  if (thumbs.has(l.slug + "/" + l.img)) return;
+  try { el.innerHTML = `<img src="${await thumbUrl(l)}" alt="">`; } catch { el.className = "thumb empty"; el.textContent = "🖼️"; }
 }
 $("#navHome").onclick = $("#btnBack").onclick = () => goHome({ kind: "recent" });
+$("#navGal").onclick = () => goHome({ kind: "gal" });
 $("#navFav").onclick = () => goHome({ kind: "fav" });
 $("#search").oninput = async () => { if (lec) { view = { kind: "all" }; await goHome(); } else drawHome(); };
 
