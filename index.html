@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StudyBoard</title>
+<title>Study Notes</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<meta name="theme-color" content="#0969da">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0b0b0d">
 <link rel="stylesheet" href="lib/katex/katex.min.css">
 <script src="lib/katex/katex.min.js"></script>
 <script src="lib/marked.umd.js"></script>
@@ -337,7 +338,8 @@
   .side-label { font-size:13px; font-weight:800; color:#5f6b85; padding:16px 18px 6px; }
   :is(.course button, .lecture, .card, .nav, .tabs button):focus-visible { outline:3px solid var(--acc); outline-offset:1px; }
   aside { width:270px; } body.side-hidden aside { margin-left:-271px; } .footbar { left:270px; }
-  .brand { font-weight:900; font-size:16px; }
+  .brand { font-weight:900; font-size:17px; display:flex; align-items:center; gap:10px; } .brand img { border-radius:9px; }
+  .bear { width:96px; height:96px; border-radius:24px; }
   body.no-root :is(#searchBox, #navs, #courseBox) { display:none; }
   #searchBox { padding:4px 14px 8px; }
   #search { width:100%; border:1.5px solid #d5d8e0; background:#fff; border-radius:11px; padding:7px 12px; outline:none; font-weight:600; }
@@ -418,7 +420,7 @@
 <body class="no-root">
 
 <aside>
-  <div class="brand">🐻‍❄️ StudyBoard <span style="font-weight:600;color:#707075;font-size:12px">v12</span></div>
+  <div class="brand"><img src="icon.svg" alt="" width="36" height="36">Study Notes</div>
   <div class="side-sec" id="folderBox"></div>
   <div id="searchBox"><input id="search" type="search" placeholder="🔍 Search" aria-label="Search all notes"></div>
   <div id="navs">
@@ -447,6 +449,7 @@
   </div>
   <div class="page" id="page">
     <div class="welcome">
+      <img class="bear" src="icon.svg" alt="">
       <h2>Welcome 👋</h2>
       <p>Choose your notes folder: one that contains <code>src/</code>, or an empty folder if you are just starting.</p>
       <div class="go"><button class="primary" id="btnReopen" hidden></button><button class="primary" id="btnOpen">📁 Open notes folder</button></div>
@@ -555,7 +558,7 @@ async function useRoot(h) {
   /* chọn nhầm chính thư mục src thì vẫn dùng được; thư mục lạ thì hỏi trước khi tạo src */
   let src = null; try { src = await h.getDirectoryHandle("src"); } catch {}
   if (!src && h.name === "src") src = h;
-  if (!src && (await entries(h)).some(([n]) => !n.startsWith(".")) && !confirm(`“${h.name}” has no StudyBoard notes. Start a new notes folder here?\n\nChoose Cancel to pick your existing notes folder instead.`)) return false;
+  if (!src && (await entries(h)).some(([n]) => !n.startsWith(".")) && !confirm(`“${h.name}” has no Study Notes files. Start a new notes folder here?\n\nChoose Cancel to pick your existing notes folder instead.`)) return false;
   srcDir = src || await h.getDirectoryHandle("src", { create: true }); rootDir = h;
   $("#folderBox").innerHTML = `<div class="muted" style="padding:2px 6px">📁 ${esc(h.name)}</div>`;
   document.body.classList.remove("no-root");
@@ -645,7 +648,7 @@ async function goLecture(slug, f) {
 function drawHome() {
   const page = $("#page"), q = fold($("#search").value.trim()); page.className = "page home";
   if (!index.length) {
-    page.innerHTML = `<div class="nothing"><div>🐻‍❄️</div><h1>Create your first course</h1><p>A course is a group of lectures, for example “MIT 18.06 Linear Algebra”.</p><button class="primary" id="goCourse">＋ New course</button></div>`;
+    page.innerHTML = `<div class="nothing"><img class="bear" src="icon.svg" alt=""><h1>Create your first course</h1><p>A course is a group of lectures, for example “MIT 18.06 Linear Algebra”.</p><button class="primary" id="goCourse">＋ New course</button></div>`;
     $("#goCourse").onclick = () => openNew(""); return;
   }
   const c = view.kind === "course" && index.find(x => x.slug === view.slug), all = allLectures(), byNew = (a, b) => b.mod - a.mod;
@@ -871,7 +874,7 @@ $("#btnPdf").onclick = async () => {
   if (dirty) await save();
   const imgs = [...document.querySelectorAll("figure img")];
   await Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
-  const old = document.title; document.title = lec.title || "StudyBoard";  // tên file PDF = tên bài
+  const old = document.title; document.title = lec.title || "Study Notes";  // tên file PDF = tên bài
   window.print();
   document.title = old;
 };

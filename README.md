@@ -1,4 +1,4 @@
-# StudyBoard Editor
+# Study Notes
 
 Trình soạn ghi chú bài giảng: dán ảnh chụp màn hình (Ctrl+V), viết giải thích có công thức toán,
 Gemini đặt tiêu đề và kiểm tra bạn hiểu bài chưa.

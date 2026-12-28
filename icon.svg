@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Study Notes">
+  <rect width="512" height="512" fill="#0b0b0d"/>
+  <g fill="#0b0b0d" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="none" d="M166 262 C128 296 112 340 110 404 M346 262 C384 288 402 318 408 352"/>
+    <path d="M160 132 C140 92 184 68 208 98 C238 87 274 87 304 98 C328 68 372 92 352 132 C376 162 386 196 379 228 C368 276 320 298 256 298 C192 298 144 276 133 228 C126 196 136 162 160 132 Z"/>
+    <path fill="none" d="M256 226 V244 M240 246 H272"/>
+    <!-- bút -->
+    <path d="M372 270 L398 285 L334 396 L306 412 L308 381 Z"/>
+    <!-- bàn tay nắm bút -->
+    <path d="M408 352 C408 384 376 396 348 384 C322 373 312 350 326 336 C336 326 354 330 366 340"/>
+    <path fill="none" d="M92 424 H420"/>
+    <path fill="none" d="M158 388 C166 366 178 366 182 380 C186 394 196 392 202 378 C208 364 220 366 224 380 C228 392 240 392 256 384"/>
+  </g>
+  <g fill="#fff"><circle cx="203" cy="190" r="11"/><circle cx="309" cy="190" r="11"/><ellipse cx="256" cy="212" rx="22" ry="15"/></g>
+</svg>
