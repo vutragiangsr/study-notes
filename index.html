@@ -196,7 +196,7 @@
   figure img { border:none; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,.08), 0 10px 30px rgba(0,0,0,.07); cursor:zoom-in; }
   figure { display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-start; gap:12px; }
   figure .shot { position:relative; max-width:82%; }
-  figure .shot img { max-width:100%; display:block; }
+  figure .shot img { max-width:100%; height:auto; display:block; }
   figure.multi .shot { max-width:calc(50% - 6px); flex:1 1 calc(50% - 6px); }
   figure.multi .shot img { width:100%; object-fit:contain; }
   figure .img-tools { position:absolute; top:8px; right:8px; display:none; gap:4px; }
@@ -297,6 +297,7 @@
   textarea.t.lec-title { line-height:1.2; }
   .sec textarea.t { border:none; outline:none; width:100%; background:none; padding:1px 2px; }
   .sec .s-row textarea.t { min-width:0; }
+  .callout { scroll-margin:110px 0 70px; }
   .note .tools { top:-18px; }
   .sec { margin-bottom:20px; }   /* chừa chỗ cho thanh công cụ của note đầu mục */
   .n-title { width:100%; }
@@ -337,7 +338,7 @@
     .lec-title { font-size:22pt; }
     .sec { break-after:avoid; margin-top:20pt; }
     .note { break-inside:avoid; padding:8pt 0; }
-    figure img { max-height:120mm; box-shadow:none !important; }
+    figure img { width:auto !important; max-height:120mm; box-shadow:none !important; }
     .add-more, #viewer, .etools, .rv-head button, .rv-stale, #colorPop { display:none !important; }
     .callout.editing { box-shadow:none; }
     .review { break-inside:avoid; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
@@ -351,7 +352,7 @@
 <body>
 
 <aside>
-  <div class="brand">📒 StudyBoard-DIY <span style="font-weight:400;color:#8c959f;font-size:12px">v8</span></div>
+  <div class="brand">📒 StudyBoard-DIY <span style="font-weight:400;color:#8c959f;font-size:12px">v9</span></div>
   <div class="side-sec" id="folderBox"></div>
   <div class="side-label">Khoá học <button class="flat" id="btnNewCourse" title="Thêm khoá học" hidden>＋</button></div>
   <div class="side-sec"><select id="selCourse" disabled><option>—</option></select></div>
@@ -434,6 +435,7 @@ let lec = null;              // { title, blocks: [ {type:'sec'|'note', id, ...} 
 let activeId = null;         // note đang mở để viết
 let dirty = false;
 const imgCache = new Map();
+const imgSize = new Map();   // url ảnh → [rộng, cao], để chừa đúng chỗ trước khi ảnh nạp xong
 
 const setStatus = t => $("#status").textContent = t;
 function markDirty() { dirty = true; setStatus("● chưa lưu"); }
@@ -690,7 +692,9 @@ async function storeImage(blob) {
   const ext = ((blob.type || "image/png").split("/")[1] || "png").replace("jpeg", "jpg");
   const name = `${lectureFile.replace(/\.yaml$/, "")}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}.${ext}`;
   await writeFile(await imgDir(), name, blob);
-  const rel = "img/" + name; imgCache.set(rel, URL.createObjectURL(blob)); return rel;
+  const rel = "img/" + name, url = URL.createObjectURL(blob); imgCache.set(rel, url);
+  try { const b = await createImageBitmap(blob); imgSize.set(url, [b.width, b.height]); b.close(); } catch {}
+  return rel;
 }
 async function imageB64(rel) {
   const u = await imageURL(rel); if (!u) return null;
@@ -715,7 +719,7 @@ async function addImages(files, targetId) {
   const rels = []; for (const f of files) rels.push(await storeImage(f));
   if (!rels.length) return;
   const tgt = lec.blocks.find(b => b.id === (targetId ?? activeId));
-  if (tgt && tgt.type === "note") { tgt.images.push(...rels); markDirty(); render(); return; }
+  if (tgt && tgt.type === "note") { tgt.images.push(...rels); markDirty(); render(true); return; }
   newNote({ images: rels });
 }
 /* kéo thả ảnh */
@@ -1045,9 +1049,14 @@ $("#page").addEventListener("input", e => {
   const at = t.selectionStart; t.value = t.value.replace(/[\r\n]/g, " "); t.setSelectionRange(at, at);
 }, true);
 
+/* Vẽ lại trang nhưng giữ nguyên chỗ đang xem: ghi nhớ khối đang ở trên màn hình rồi đặt nó về đúng chỗ cũ */
+let drawnLec = null;
 function render(scrollToActive) {
-  const page = $("#page");
+  const page = $("#page"), wrap = $("#wrap");
   if (!lec) return;
+  const sameLec = drawnLec === lec, oldTop = wrap.scrollTop; drawnLec = lec;
+  const seen = !sameLec ? [] : [...page.querySelectorAll("#blocks > [data-id]")].map(e => [e.dataset.id, e.getBoundingClientRect()])
+    .filter(([, b]) => b.bottom > 60 && b.top < innerHeight).map(([id, b]) => [id, b.top]);
   const notes = lec.blocks.filter(b => b.type === "note");
   page.innerHTML = `
     <textarea rows="1" class="t lec-title" placeholder="Tên bài giảng">${esc(lec.title)}</textarea>
@@ -1062,7 +1071,16 @@ function render(scrollToActive) {
   for (const b of lec.blocks) box.append(b.type === "sec" ? secEl(b) : noteEl(b));
   if (activeId) {
     const ed = document.querySelector(`[data-id="${activeId}"] .rich[contenteditable=true]`);
-    if (ed) { caretToEnd(ed); if (scrollToActive) ed.closest(".note").scrollIntoView({ block: "center", behavior: "smooth" }); }
+    if (ed) caretToEnd(ed);
+  }
+  wrap.scrollTop = sameLec ? oldTop : 0;
+  for (const [id, top] of seen) {
+    const e = page.querySelector(`[data-id="${id}"]`); if (!e) continue;
+    wrap.scrollTop += e.getBoundingClientRect().top - top; break;
+  }
+  if (scrollToActive && activeId) {   // cuộn vừa đủ để thấy ô đang viết
+    const c = page.querySelector(`[data-id="${activeId}"] .callout`);
+    c?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 }
 
@@ -1176,15 +1194,17 @@ async function drawImages(fig, n) {
     fig.querySelector(".add-img").onclick = () => pickImages(fs => addImages(fs, n.id));
     return;
   }
-  const urls = await Promise.all(list.map(imageURL));
+  /* ảnh đã có sẵn thì vẽ ngay, không đợi, để trang không co lại rồi giãn ra */
+  const urls = list.every(x => imgCache.has(x)) ? list.map(x => imgCache.get(x)) : await Promise.all(list.map(imageURL));
   fig.innerHTML = list.map((rel, k) => `<div class="shot" data-k="${k}">
-      ${urls[k] ? `<img src="${urls[k]}" alt="">` : `<div class="missing">⚠ không tìm thấy ${esc(rel)}</div>`}
+      ${urls[k] ? `<img src="${urls[k]}" alt=""${imgSize.has(urls[k]) ? ` width="${imgSize.get(urls[k])[0]}" height="${imgSize.get(urls[k])[1]}"` : ""}>` : `<div class="missing">⚠ không tìm thấy ${esc(rel)}</div>`}
       <div class="img-tools">
         ${list.length > 1 ? `<button data-i="left" title="Sang trái">‹</button><button data-i="right" title="Sang phải">›</button>` : ""}
         <button data-i="rm" title="Bỏ ảnh này">✕</button>
       </div></div>`).join("");
   fig.querySelectorAll(".shot").forEach(sh => {
     const k = +sh.dataset.k;
+    sh.querySelector("img")?.addEventListener("load", e => imgSize.set(urls[k], [e.target.naturalWidth, e.target.naturalHeight]));
     sh.querySelector("img")?.addEventListener("click", () => openViewer(urls, k));
     sh.querySelector("[data-i=rm]").onclick = e => { e.stopPropagation(); list.splice(k, 1); markDirty(); render(); };
     sh.querySelector("[data-i=left]")?.addEventListener("click", e => { e.stopPropagation(); if (k > 0) { [list[k - 1], list[k]] = [list[k], list[k - 1]]; markDirty(); render(); } });
@@ -1202,7 +1222,7 @@ function openViewer(urls, k) {
   const close = () => { v.remove(); document.removeEventListener("keydown", key, true); };
   v.onclick = close; document.addEventListener("keydown", key, true);
 }
-function activate(id) { activeId = id; render(); if (dirty) save(); }
+function activate(id) { activeId = id; render(true); if (dirty) save(); }
 
 /* bấm ra ngoài thì kết thúc note đang viết */
 document.addEventListener("mousedown", e => {
