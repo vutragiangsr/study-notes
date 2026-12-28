@@ -357,6 +357,8 @@
   .course .dot::before { content:""; width:15px; height:15px; border-radius:50%; background:var(--c); transition:transform .12s; }
   .course .dot:hover::before { transform:scale(1.25); }
   #coursePop { position:fixed; inset:auto; margin:0; border:0; padding:12px; border-radius:14px; background:#fff; box-shadow:0 8px 30px rgba(30,35,60,.20); grid-template-columns:repeat(4,34px); gap:10px; }
+  .ex { display:block; width:100%; text-align:left; padding:13px 16px; margin-bottom:10px; border-radius:14px; } .ex b { display:block; } .ex span { color:var(--mute); font-size:13.5px; font-weight:500; white-space:normal; }
+  #exReviewsRow { display:flex; gap:8px; align-items:center; margin-top:14px; } #exReviewsRow[hidden] { display:none; } #exReviewsRow input { width:auto; }
   #coursePop:popover-open { display:grid; }
   #coursePop button { width:34px; height:34px; padding:0; border-radius:50%; background:var(--cb); border:2px solid var(--c); color:#33343f; font-weight:800; transition:transform .12s; }
   #coursePop button:hover { transform:scale(1.12); }
@@ -423,8 +425,12 @@
     .pcopy.n-title, .pcopy.s-title { width:auto; }
     .lec-title { font-size:22pt; }
     .sec { break-after:avoid; margin-top:20pt; }
-    .note { break-inside:avoid; padding:8pt 0; }
-    figure img { width:auto !important; max-height:120mm; box-shadow:none !important; }
+    @page { margin:14mm; }
+    .pcopy.n-title, .pcopy.n-vi, .pcopy.s-title, .pcopy.s-vi, .callout .lbl { break-after:avoid; }
+    figure { break-inside:avoid; break-after:avoid; }
+    .callout { -webkit-box-decoration-break:clone; box-decoration-break:clone; } .callout p, .callout li { orphans:3; widows:3; } .callout .math.block { break-inside:avoid; }
+    figure img { width:auto !important; max-height:95mm; box-shadow:none !important; }
+    .no-reviews :is(.rv-slot, .sum) { display:none !important; }
     .add-more, #viewer, .etools, .rv-head button, .rv-stale, #colorPop, #coursePop { display:none !important; }
     .callout.editing { box-shadow:none; }
     .review { break-inside:avoid; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
@@ -462,7 +468,7 @@
     <button class="primary" id="btnNew" hidden>＋ New</button>
     <button id="btnReviewAll" hidden title="AI reviews every note that has no review yet (or was edited since)">✨ Review lecture</button>
     <button id="btnTitles" hidden title="AI adds English/Vietnamese titles and sections where missing">✨ Add titles</button>
-    <button id="btnPdf" hidden title="Print this lecture or save it as PDF">🖨 Export PDF</button>
+    <button id="btnExport" hidden title="Save this lecture as a web page or PDF">📤 Export</button>
     <button id="btnSave" hidden>Save <span class="keys"><kbd>Ctrl</kbd>+<kbd>S</kbd></span></button>
   </div>
   <div class="page" id="page">
@@ -508,6 +514,14 @@
     <p class="muted" id="nwHint" style="margin-bottom:0"></p></div>
   <div class="d-foot"><button type="button" id="nwCancel">Cancel</button><button type="submit" class="primary" id="nwOk">Create</button></div>
 </form></dialog>
+
+<dialog id="dlgExport" aria-labelledby="exHead">
+  <div class="d-body"><h3 id="exHead" style="margin:0 0 12px">📤 Export lecture</h3>
+    <button class="ex" id="exHtml"><b>🌐 Web page (.html)</b><span>Best for reading and sharing. One file with images and formulas inside; opens in any browser.</span></button>
+    <button class="ex" id="exPdf"><b>🖨 PDF</b><span>Best for printing or handing in. Choose “Save as PDF” in the next window.</span></button>
+    <label id="exReviewsRow"><input type="checkbox" id="exReviews"> Include AI reviews</label></div>
+  <div class="d-foot"><button id="exCancel">Cancel</button></div>
+</dialog>
 
 <dialog id="dlgSettings">
   <div class="d-body">
@@ -684,7 +698,7 @@ async function leaveOk() {
 function closeLecture() {
   lec = null; lectureFile = null; activeId = null; dirty = false; closePanel(); $("#colorPop").style.display = "none"; $("#ac").style.display = "none";
   if ($("#mathPop").classList.contains("open")) $("#mpClose").click();
-  ["#btnSave", "#btnTitles", "#btnReviewAll", "#btnPdf", "#btnBack", "#footbar"].forEach(x => $(x).hidden = true);
+  ["#btnSave", "#btnTitles", "#btnReviewAll", "#btnExport", "#btnBack", "#footbar"].forEach(x => $(x).hidden = true);
   setStatus("");
 }
 async function goHome(v) {
@@ -803,7 +817,7 @@ async function openLecture(f) {
   lectureFile = f; localStorage.setItem("lastCourse", courseSlug);
   lec = { title: d.title || f, blocks, looseCheck: checks[""] || null };
   activeId = null; dirty = false; setStatus("");
-  $("#btnSave").hidden = false; $("#btnTitles").hidden = false; $("#btnReviewAll").hidden = false; $("#btnPdf").hidden = false;
+  $("#btnSave").hidden = false; $("#btnTitles").hidden = false; $("#btnReviewAll").hidden = false; $("#btnExport").hidden = false;
   $("#btnBack").hidden = false; $("#footbar").hidden = false; $("#btnNew").hidden = true; $("#page").className = "page";
   render(); if (rootDir) { try { await buildIndex(); } catch {} drawSide(); }
 }
@@ -936,16 +950,137 @@ window.addEventListener("beforeprint", () => {
   });
 });
 window.addEventListener("afterprint", () => document.querySelectorAll(".pcopy").forEach(d => d.remove()));
-$("#btnPdf").onclick = async () => {
+/* =============== xuất bài: một file .html đứng riêng, hoặc PDF =============== */
+$("#btnExport").onclick = () => {
   if (!lec) return;
-  if (activeId) activate(null);
-  if (dirty) await save();
+  const n = lec.blocks.filter(b => b.type === "note" && b.check).length;
+  $("#exReviews").checked = localStorage.getItem("exportReviews") !== "0"; $("#exReviewsRow").hidden = !n;
+  $("#dlgExport").showModal();
+};
+$("#exReviews").onchange = e => localStorage.setItem("exportReviews", e.target.checked ? "1" : "0");
+$("#exCancel").onclick = () => $("#dlgExport").close();
+async function readyToExport() { $("#dlgExport").close(); if (activeId) activate(null); if (dirty) await save(); }
+$("#exPdf").onclick = async () => {
+  if (!lec) return;
+  await readyToExport();
   const imgs = [...document.querySelectorAll("figure img")];
   await Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
   const old = document.title; document.title = lec.title || "Study Notes";  // tên file PDF = tên bài
+  document.body.classList.toggle("no-reviews", !$("#exReviews").checked);
   window.print();
-  document.title = old;
+  document.title = old; document.body.classList.remove("no-reviews");
 };
+$("#exHtml").onclick = async () => {
+  if (!lec) return;
+  const L = lec, btn = $("#btnExport"); await readyToExport();
+  btn.disabled = true; setStatus("Creating the web page…");
+  try {
+    const { html, missing } = await lectureHtml($("#exReviews").checked);
+    const file = new Blob([html], { type: "text/html" }), a = document.createElement("a"), u = URL.createObjectURL(file);
+    a.href = u; a.download = ((L.title || "").replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").replace(/^[ .]+|[ .]+$/g, "").slice(0, 120) || "Study Notes") + ".html";
+    a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+    if (lec === L) setStatus(`✓ web page saved to Downloads · ${(file.size / 1048576).toFixed(1)} MB` + (missing ? ` · ⚠ ${count(missing, "image")} not found` : ""));
+  } catch (e) { setStatus(""); alert("Could not create the web page: " + e.message); }
+  btn.disabled = false;
+};
+const dataURL = blob => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => bad(r.error); r.readAsDataURL(blob); });
+async function getBlob(u) { const r = await fetch(u); if (!r.ok) throw new Error(`${u} (${r.status})`); return r.blob(); }
+/* ảnh chụp thường là PNG rất nặng: đổi sang WebP nếu nhẹ hơn */
+async function smallImage(rel) {
+  const u = await imageURL(rel); if (!u) return null;
+  let blob = await getBlob(u);
+  try {
+    const bmp = await createImageBitmap(blob), k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(bmp, 0, 0, c.width, c.height); bmp.close();
+    if (/png|jpe?g|webp/.test(blob.type)) { const w = await new Promise(r => c.toBlob(r, "image/webp", .9)); if (w && w.type === "image/webp" && w.size < blob.size) blob = w; }
+    return { src: await dataURL(blob), w: c.width, h: c.height };
+  } catch { return null; }
+}
+/* chỉ giữ thẻ định dạng: file xuất ra sẽ được gửi cho người khác */
+function cleanHtml(html) {
+  const d = new DOMParser().parseFromString(html, "text/html");
+  d.querySelectorAll("script, style, iframe, object, embed, link, meta, base, form, input, button, textarea, select, img, video, audio").forEach(e => e.remove());
+  d.querySelectorAll("*").forEach(e => {
+    for (const { name } of [...e.attributes]) if (/^on|^(contenteditable|data-tex|srcdoc|id)$/i.test(name)) e.removeAttribute(name);
+    if (e.tagName === "A") { if (/^(https?:|mailto:)/i.test(e.getAttribute("href") || "")) { e.target = "_blank"; e.rel = "noopener noreferrer"; } else e.removeAttribute("href"); }
+  });
+  return d.body.innerHTML;
+}
+async function exportFonts(withMath) {
+  const face = async r => { const m = r.style.getPropertyValue("src").match(/url\(["']?([^"')]+)/); return r.cssText.replace(/src:[^;]+;/, `src: url(${await dataURL(await getBlob(m[1]))}) format("woff2");`); };
+  const mine = [...document.styleSheets].filter(s => s.ownerNode?.tagName === "STYLE").flatMap(s => { try { return [...s.cssRules]; } catch { return []; } })
+    .filter(r => r instanceof CSSFontFaceRule && /Nunito/.test(r.style.getPropertyValue("font-family")));
+  let css = (await Promise.all(mine.map(face))).join("\n");
+  if (withMath) {
+    let k = await (await getBlob("lib/katex/katex.min.css")).text();
+    const names = [...new Set([...k.matchAll(/url\((fonts\/[^)]+\.woff2)\)/g)].map(m => m[1]))], data = new Map();
+    await Promise.all(names.map(async n => data.set(n, await dataURL(await getBlob("lib/katex/" + n)))));
+    k = k.replace(/src:url\((fonts\/[^)]+\.woff2)\)[^;}]*/g, (_, n) => `src:url(${data.get(n)}) format("woff2")`);
+    css += "\n" + k;
+  }
+  return css;
+}
+const EXPORT_CSS = `
+*{box-sizing:border-box} html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font:16.5px/1.65 Nunito,-apple-system,"Segoe UI",sans-serif;color:#1c1c28;background:#fff}
+.wrap{display:grid;grid-template-columns:260px minmax(0,780px);gap:56px;justify-content:center;padding:0 28px}
+nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:44px 0 32px;font-size:14px;line-height:1.4}
+nav summary{font-weight:800;color:#6b6f80;margin-bottom:8px;cursor:pointer}
+nav a{display:block;color:#4a4d5c;text-decoration:none;padding:5px 10px;border-radius:8px;overflow-wrap:anywhere} nav a:hover{background:var(--cb)}
+nav a.sec{font-weight:800;color:#1c1c28;margin-top:10px}
+main{padding:44px 0 90px;min-width:0}
+h1{font-size:36px;font-weight:900;line-height:1.2;margin:10px 0 4px;overflow-wrap:anywhere}
+.course{display:inline-block;background:var(--cb);border-radius:999px;padding:3px 13px;font-weight:800;font-size:13.5px} .meta,.vi{color:#5d6070} .meta{font-size:14px}
+h2{font-size:25px;font-weight:900;line-height:1.3;margin:54px 0 0;padding-bottom:6px;border-bottom:3px solid var(--cb)} h2+.vi{margin-top:6px}
+h3{font-size:18.5px;font-weight:800;line-height:1.35;margin:0} .vi{font-size:14.5px;margin:2px 0 0}
+h2,article{scroll-margin-top:16px} article{margin:34px 0}
+figure{margin:14px 0;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-start}
+figure button{all:unset;cursor:zoom-in;max-width:100%;border-radius:12px} figure.multi button{flex:1 1 calc(50% - 6px);max-width:calc(50% - 6px)} figure button:focus-visible{outline:3px solid #3b6cf6;outline-offset:2px}
+figure img{display:block;max-width:100%;height:auto;margin:auto;border-radius:12px;box-shadow:0 2px 14px rgba(30,35,60,.13)} .gone{color:#6b6f80;font-size:14px}
+.text{background:color-mix(in srgb,var(--cb) 28%,white);border-left:4px solid var(--c);border-radius:0 14px 14px 0;padding:10px 18px;margin-top:12px}
+.text,.rv{overflow-x:auto;overflow-wrap:break-word} .text p,.rv p{margin:.4em 0} .text h1,.text h2,.text h3{font-size:17.5px;font-weight:800;margin:.7em 0 .2em;padding:0;border:0}
+ul,ol{margin:.3em 0;padding-left:1.5em} li{margin:.15em 0}
+li[data-check]{list-style:none;position:relative;margin-left:-1.5em;padding-left:1.7em} li[data-check]::before{content:"☐";position:absolute;left:0} li[data-check="1"]::before{content:"☑"} li[data-check="1"]{color:#6b6f80;text-decoration:line-through}
+code{font:14px ui-monospace,Menlo,Consolas,monospace;background:rgba(120,120,128,.13);padding:1px 5px;border-radius:5px} pre{overflow-x:auto} a{color:#2f5be0}
+table{border-collapse:collapse} td,th{border:1px solid #d9dbe5;padding:4px 9px} blockquote{margin:.5em 0;padding-left:12px;border-left:3px solid #d9dbe5}
+mark{border-radius:3px;padding:0 2px;color:inherit;background:rgba(255,204,0,.42)} mark[data-c=green]{background:rgba(52,199,89,.28)} mark[data-c=blue]{background:rgba(0,122,255,.2)} mark[data-c=pink]{background:rgba(255,45,85,.22)} mark[data-c=purple]{background:rgba(175,82,222,.24)}
+span[data-c=red]{color:#d12c22} span[data-c=orange]{color:#b86200} span[data-c=green]{color:#187a37} span[data-c=blue]{color:#0a63c9} span[data-c=purple]{color:#9a3cc8}
+.math.block{display:block;text-align:center;margin:.5em 0} .katex-display{margin:.3em 0;overflow-x:auto;overflow-y:hidden}
+.rv{border-radius:14px;padding:10px 18px;margin-top:10px;font-size:15px;background:#f3f3f5} .rv.understood{background:#eaf8ee} .rv.partial{background:#fff4e3} .rv.misunderstood{background:#ffefed}
+footer{color:#6b6f80;font-size:13px;margin-top:60px}
+#zoom{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:16px;background:rgba(15,16,24,.9);cursor:zoom-out} #zoom[open]{display:flex} #zoom img{margin:auto;max-width:100%;max-height:100%;background:#fff;border-radius:8px}
+@media(max-width:940px){.wrap{display:block;max-width:820px;margin:auto;padding:0 18px} nav{position:static;max-height:none;padding:18px 0 0} main{padding-top:18px} h1{font-size:28px} h2{font-size:22px;margin-top:42px}}
+@media print{nav,#zoom{display:none!important} .wrap{display:block;padding:0} main{padding:0} body{font-size:11.5pt} *{-webkit-print-color-adjust:exact;print-color-adjust:exact} h2,h3,.vi,figure{break-after:avoid} figure,.rv{break-inside:avoid} figure img{max-height:95mm;width:auto}}`;
+/* chạy trong file xuất ra */
+const EXPORT_JS = `const z=document.getElementById("zoom"),b=[...document.querySelectorAll("figure button")];let i=0;const s=n=>{i=(n+b.length)%b.length;z.firstElementChild.src=b[i].firstElementChild.src};b.forEach((x,n)=>x.onclick=()=>{s(n);z.showModal()});z.onclick=()=>z.close();z.onkeydown=e=>{if(e.key==="ArrowRight")s(i+1);if(e.key==="ArrowLeft")s(i-1)};if(innerWidth<=940)document.querySelector("nav details")?.removeAttribute("open");`;
+async function lectureHtml(reviews) {
+  const title = lec.title || "Study Notes", course = index.find(c => c.slug === courseSlug)?.title || courseSlug, blocks = lec.blocks.map(b => ({ ...b, images: [...(b.images || [])] })), colorCss = colorOf(courseSlug);
+  const toc = [], out = []; let missing = 0, k = 0, notes = 0;
+  const vi = b => b.title_vi ? `<p class="vi">${esc(b.title_vi)}</p>` : "";
+  for (const b of blocks) {
+    if (b.type === "sec") {
+      if (!b.title && !b.title_vi) continue;
+      k++; toc.push(`<a class="sec" href="#s${k}">${esc(b.title || b.title_vi)}</a>`); out.push(`<h2 id="s${k}">${esc(b.title || b.title_vi)}</h2>${b.title ? vi(b) : ""}`); continue;
+    }
+    if (!b.title && !b.title_vi && !b.images.length && !b.note.trim()) continue;
+    k++; notes++; const name = b.title || b.title_vi;
+    if (name) toc.push(`<a href="#s${k}">${esc(name)}</a>`);
+    const pics = []; for (const rel of b.images) { const p = await smallImage(rel); if (!p) missing++; pics.push(p ? `<button type="button" aria-label="Enlarge image"><img src="${p.src}" width="${p.w}" height="${p.h}" alt="${esc(name || "Lecture image")}"></button>` : `<span class="gone">Image not found</span>`); }
+    out.push(`<article id="s${k}">${name ? `<h3>${esc(name)}</h3>` : ""}${b.title ? vi(b) : ""}${pics.length ? `<figure${pics.length > 1 ? ' class="multi"' : ""}>${pics.join("")}</figure>` : ""}${b.note.trim() ? `<div class="text">${cleanHtml(richHTML(b.note))}</div>` : ""}${
+      reviews && VERDICT[b.check?.verdict] ? `<div class="rv ${b.check.verdict}"><b>AI review: ${VERDICT[b.check.verdict]}</b>${cleanHtml(md(enLabels(b.check.feedback)))}</div>` : ""}</article>`);
+  }
+  const body = out.join("\n"), css = await exportFonts(body.includes('class="katex')), nonce = uid() + uid();
+  const html = `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'">
+<title>${esc(title)}</title><style>${css}${EXPORT_CSS}</style></head>
+<body style="${colorCss}"><div class="wrap"><nav aria-label="Contents">${toc.length ? `<details open><summary>Contents</summary>${toc.join("")}</details>` : ""}</nav>
+<main><span class="course">${esc(course)}</span><h1>${esc(title)}</h1><div class="meta">${count(notes, "note")} · ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}</div>
+${body}
+<footer>Made with Study Notes</footer></main></div><dialog id="zoom" aria-label="Enlarged image"><img alt=""></dialog><script nonce="${nonce}">${EXPORT_JS}<\/script></body></html>`;
+  return { html, missing };
+}
 setInterval(() => { if (dirty) save(); }, 20000);
 
 function slugify(s) { return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 70); }

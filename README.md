@@ -77,7 +77,8 @@ Vậy là đủ để dùng hằng ngày. Các phần dưới đây xem khi cầ
 | Xem tất cả ảnh | **Gallery** |
 | Đổi màu môn | Bấm chấm tròn cạnh tên môn rồi chọn màu |
 | Mở sách PDF | **Books → Choose folder**, chọn thư mục chứa sách. App chỉ đọc, không sửa hay chép sách |
-| In hoặc lưu PDF | Mở bài, bấm **🖨 Export PDF** |
+| Gửi bài cho người khác đọc | Mở bài, bấm **📤 Export → Web page (.html)**. Một file duy nhất, có sẵn ảnh và công thức, mở được trên máy tính và điện thoại |
+| In hoặc nộp bài | Mở bài, bấm **📤 Export → PDF**, rồi chọn **Save as PDF** |
 
 ## Phím tắt
 
