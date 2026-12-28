@@ -2,7 +2,7 @@
 
 App ghi chú bài giảng: dán ảnh chụp màn hình, viết lại bằng lời của mình, rồi nhờ AI (Gemini) nhận xét bạn hiểu đúng chưa.
 
-**Mở app:** https://vutragiangsr.github.io/mystudyboard-editor/
+**Tải app:** https://vutragiangsr.github.io/study-notes/
 
 - Cần **Chrome** hoặc **Edge** trên máy tính. Safari, Firefox và điện thoại không dùng được.
 - Không cần tạo tài khoản. Ghi chú là file nằm **trên máy bạn**.
@@ -10,9 +10,12 @@ App ghi chú bài giảng: dán ảnh chụp màn hình, viết lại bằng l�
 
 ## Bắt đầu trong 5 phút
 
-### 1. Cài app (không bắt buộc)
+### 1. Cài app
 
-Mở link trên, bấm biểu tượng **cài đặt** ở cuối thanh địa chỉ. Từ lần sau, mở Study Notes như một app bình thường.
+1. Mở link trên bằng Chrome hoặc Edge.
+2. Bấm biểu tượng **cài đặt** ở cuối thanh địa chỉ, rồi bấm **Install** (Cài đặt).
+
+Từ lần sau, mở **Study Notes** như một app bình thường. App tự cập nhật khi có bản mới.
 
 ### 2. Chọn thư mục ghi chú
 
@@ -117,12 +120,3 @@ My Notes/
 | Mac dán không ra ảnh | Chụp lại, nhớ giữ cả <kbd>Ctrl</kbd> |
 | App vẫn là bản cũ | Tắt hẳn app rồi mở lại. Có nút **App update available** thì bấm vào |
 | AI báo lỗi | Kiểm tra key trong **⚙️**; nếu hết lượt thì đợi rồi thử lại, hoặc chọn model khác |
-
-## Dành cho người muốn tự chạy app
-
-Không cần phần này nếu bạn dùng link ở đầu trang.
-
-- **Chạy trên máy:** tải repo về, bấm đúp `start.command` (Mac) hoặc `start.bat` (Windows). Cần Python 3. Giữ cửa sổ đó mở trong lúc dùng.
-- **Có link riêng:** fork repo, vào *Settings → Pages → Source*, chọn **GitHub Actions**. Sau đó vào tab *Actions → Deploy editor to GitHub Pages → Run workflow*. App nằm ở `https://<tên-bạn>.github.io/<tên-repo>/`.
-
-Repo này chỉ chứa app, không chứa ghi chú của ai.
