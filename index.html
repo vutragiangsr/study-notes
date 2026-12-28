@@ -363,6 +363,9 @@
   .lecture { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; width:100%; text-align:left; background:none; font-weight:600; font-size:13.5px; line-height:1.35; padding:6px 10px; margin-bottom:2px; }
   .lecture.on { background:var(--c); background:color-mix(in srgb, var(--c) 24%, white); font-weight:800; }
   .lecture.add { color:var(--mute); }
+  #folderBox { padding:0 14px 8px; }
+  #btnFolder { display:flex; width:100%; gap:8px; align-items:center; text-align:left; } #folderName { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } #folderChange { color:var(--mute); font-size:12.5px; }
+  .home .nothing h1 { color:var(--ink); }
   .ic { width:23px; height:23px; flex:none; }
   .brand #btnSettings { margin-left:auto; color:#4a4d5a; align-items:center; }
   .nav { font-size:16px; } .nav.on { font-weight:800; }
@@ -432,8 +435,8 @@
 
 <aside>
   <div class="brand"><img src="icon-small.png" alt="" width="48" height="48"><span>Study Notes</span><button class="icon" id="btnSettings" title="Gemini settings" aria-label="Gemini settings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8l1.6 2.6 3-.6.6 3 2.6 1.6-1.4 2.6 1.4 2.6-2.6 1.6-.6 3-3-.6L12 21.2l-1.6-2.6-3 .6-.6-3-2.6-1.6L5.600 12 4.200 9.400l2.600-1.600.600-3 3 .600z"/></svg></button></div>
-  <div class="side-sec" id="folderBox"></div>
-  <div id="searchBox"><input id="search" type="search" placeholder="Search" aria-label="Search all notes"></div>
+  <div class="side-sec" id="folderBox"><button id="btnFolder" title="Choose your notes folder"><span>📁</span><span id="folderName">Open notes folder</span><span id="folderChange"></span></button></div>
+  <div id="searchBox"><form role="search" onsubmit="return false"><input id="search" type="search" placeholder="Search" aria-label="Search all notes" autocomplete="off"></form></div>
   <div id="navs">
     <button class="nav" id="navHome"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M3 7.500h3.500M3 12h3.500M3 16.500h3.500M10.500 15.500l.500-2.500 5-5 2 2-5 5z"/></svg><span>Notes</span><span id="cntAll"></span></button>
     <button class="nav" id="navGal"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="3"/><circle cx="9" cy="9" r="1.700"/><path d="M4 17l5-4.500 3.500 3 3.500-3.500 4.500 4.500"/></svg><span>Gallery</span><span></span></button>
@@ -506,7 +509,7 @@
   <div class="d-body">
     <h3 style="margin-top:0">⚙️ Gemini</h3>
     <p class="muted">Create a free API key with your Google account at <b>aistudio.google.com/apikey</b>. The key is stored only in this browser, never in your notes folder.</p>
-    <input type="password" id="inKey" placeholder="AIza...">
+    <input type="text" id="inKey" placeholder="AIza..." autocomplete="off" spellcheck="false" style="-webkit-text-security:disc">
     <p style="margin:14px 0 4px">Model</p>
     <div class="row"><select id="inModel" aria-label="Model"></select><button id="btnModels">↻ Refresh</button></div>
     <p class="muted" id="modelInfo"></p>
@@ -547,9 +550,12 @@ async function kvSet(k, v) { try { const db = await idb(); await new Promise(r =
 async function kvGet(k) { try { const db = await idb(); return await new Promise(r => { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); }); } catch { return null; } }
 
 (async () => {
-  const h = await kvGet("root");
-  if (h) { const b = $("#btnReopen"); b.hidden = false; $("#btnOpen").className = ""; $("#btnOpen").textContent = "📁 Open another folder"; b.textContent = "↩︎ Reopen “" + h.name + "”";
-    b.onclick = async () => { if ((await h.requestPermission({ mode: "readwrite" })) === "granted") useRoot(h); }; }
+  const h = await kvGet("root"); if (!h) return;
+  const tryOpen = async () => { try { await useRoot(h); } catch { alert(`Could not open “${h.name}”. It may have been moved or renamed. Please choose it again.`); } };
+  const b = $("#btnReopen"); b.hidden = false; b.textContent = "↩︎ Reopen “" + h.name + "”"; $("#btnOpen").className = ""; $("#btnOpen").textContent = "📁 Open another folder";
+  b.onclick = async () => { if ((await h.requestPermission({ mode: "readwrite" })) === "granted") tryOpen(); };
+  /* Chrome đã nhớ quyền thì vào thẳng, khỏi bấm */
+  try { if ((await h.queryPermission({ mode: "readwrite" })) === "granted" && !srcDir) await useRoot(h); } catch {}
 })();
 
 /* =============== file =============== */
@@ -559,7 +565,7 @@ async function entries(dir) { const o = []; for await (const [n, h] of dir.entri
 const courseDir = () => srcDir.getDirectoryHandle(courseSlug);
 const imgDir = async () => (await courseDir()).getDirectoryHandle("img", { create: true });
 
-$("#btnOpen").onclick = async () => {
+$("#btnOpen").onclick = $("#btnFolder").onclick = async () => {
   if (!window.showDirectoryPicker) { alert("Please open this page in Chrome or Edge."); return; }
   let h; try { h = await showDirectoryPicker({ mode: "readwrite" }); } catch { return; }
   if (await useRoot(h)) await kvSet("root", h);
@@ -583,8 +589,9 @@ async function useRoot(h) {
   if (found === "course") { alert(`“${h.name}” is a single course. Please choose the folder above it.`); return false; }
   const src = found;
   if (!src && (await entries(h)).some(([n]) => !n.startsWith(".")) && !confirm(`“${h.name}” has no Study Notes files. Start a new notes folder here?\n\nChoose Cancel to pick your existing notes folder instead.`)) return false;
-  srcDir = src || await h.getDirectoryHandle("src", { create: true }); rootDir = h;
-  $("#folderBox").innerHTML = `<div class="muted" style="padding:2px 6px">📁 ${esc(h.name)}</div>`;
+  if (!(await leaveOk())) return false;   // lưu bài đang mở vào thư mục cũ trước khi đổi
+  closeLecture(); srcDir = src || await h.getDirectoryHandle("src", { create: true }); rootDir = h;
+  $("#folderName").textContent = h.name; $("#folderChange").textContent = "Change"; thumbs.clear(); imgCache.clear();
   document.body.classList.remove("no-root");
   await goHome({ kind: "recent" });
   return true;
@@ -723,7 +730,7 @@ async function drawThumb(el, l) {
 $("#navHome").onclick = $("#btnBack").onclick = () => goHome({ kind: "recent" });
 $("#navGal").onclick = () => goHome({ kind: "gal" });
 $("#navFav").onclick = () => goHome({ kind: "fav" });
-$("#search").oninput = async () => { if (lec) { view = { kind: "all" }; await goHome(); } else drawHome(); };
+$("#search").oninput = async () => { if (!srcDir) return; if (lec) { view = { kind: "all" }; await goHome(); } else drawHome(); };
 
 /* tạo khoá / bài */
 function openNew(slug) {   // slug: khoá chọn sẵn; "" = khoá mới; null = khoá gần nhất
@@ -804,10 +811,10 @@ function toYaml() {
 let saving = Promise.resolve();
 function save() {
   if (!lec) return saving.then(() => true);
-  const L = lec, slug = courseSlug, f = lectureFile, yaml = toYaml(), text = toMarkdown(); dirty = false;
+  const L = lec, base = srcDir, slug = courseSlug, f = lectureFile, yaml = toYaml(), text = toMarkdown(); dirty = false;
   const p = saving.then(async () => {
     try {
-      const dir = await srcDir.getDirectoryHandle(slug); await writeFile(dir, f, yaml);
+      const dir = await base.getDirectoryHandle(slug); await writeFile(dir, f, yaml);
       let extra = ""; try { if (!(await saveMarkdown(dir, f, text))) extra = " · .md not written: you already have your own file with that name"; } catch (e) { extra = " · could not write .md: " + e.message; }
       if (lec === L) { setStatus((dirty ? "● unsaved" : "✓ saved at " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })) + extra + aiNote); aiNote = ""; }
       return true;
