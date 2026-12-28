@@ -283,6 +283,14 @@
   .sum { font-size:12px; padding:2px 8px; border-radius:999px; font-weight:500; }
   .sum.understood { background:var(--okbg); color:var(--ok); } .sum.partial { background:var(--warnbg); color:var(--warn); } .sum.misunderstood { background:var(--badbg); color:var(--bad); }
 
+  dialog select { flex:1; min-width:0; border:none; background:rgba(120,120,128,.12); border-radius:10px; padding:7px 10px; }
+  .row { display:flex; gap:8px; }
+  #btnSettings.has-new::after { content:"model mới"; margin-left:6px; font-size:11px; background:var(--acc); color:#fff; border-radius:999px; padding:1px 7px; }
+  #bookList { max-height:28vh; overflow:auto; padding:0 6px 10px; }
+  #bookList button { display:block; width:100%; text-align:left; background:none; font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #bookList button:hover { background:rgba(120,120,128,.12); }
+  #bookList .muted { padding:2px 12px; }
+
   /* ---------- in / xuất PDF ---------- */
   @page { size: A4; margin: 16mm 14mm; }
   @media print {
@@ -312,7 +320,7 @@
 <body>
 
 <aside>
-  <div class="brand">📒 StudyBoard-DIY <span style="font-weight:400;color:#8c959f;font-size:12px">v6</span></div>
+  <div class="brand">📒 StudyBoard-DIY <span style="font-weight:400;color:#8c959f;font-size:12px">v7</span></div>
   <div class="side-sec" id="folderBox">
     <button class="primary" id="btnOpen" style="width:100%">📁 Mở thư mục dự án</button>
     <button id="btnReopen" style="width:100%; margin-top:6px; display:none"></button>
@@ -321,6 +329,8 @@
   <div class="side-sec"><select id="selCourse" disabled><option>—</option></select></div>
   <div class="side-label">Bài giảng <button class="flat" id="btnNewLecture" title="Thêm bài giảng" hidden>＋</button></div>
   <div id="lectureList"></div>
+  <div class="side-label">Sách <button class="flat" id="btnBooks" title="Chọn thư mục chứa sách (dùng chung cho mọi khoá)">Chọn thư mục</button></div>
+  <div id="bookList"></div>
   <div class="side-foot"><button id="btnSettings">⚙️ Gemini</button></div>
 </aside>
 
@@ -336,7 +346,7 @@
   <div class="page" id="page">
     <div class="welcome">
       <h2>Chào bạn 👋</h2>
-      <p>Bấm <b>📁 Mở thư mục dự án</b> ở bên trái và chọn thư mục <code>studyboard-diy</code>.</p>
+      <p>Bấm <b>📁 Mở thư mục dự án</b> ở bên trái và chọn thư mục ghi chú của bạn (thư mục có <code>src/</code>, hoặc một thư mục trống).</p>
     </div>
   </div>
 </div>
@@ -372,8 +382,9 @@
     <p class="muted">API key tạo miễn phí bằng tài khoản Google của bạn tại <b>aistudio.google.com/apikey</b>. Key chỉ lưu trong trình duyệt này, không ghi vào thư mục dự án.</p>
     <input type="password" id="inKey" placeholder="AIza...">
     <p style="margin:14px 0 4px">Model</p>
-    <input type="text" id="inModel" placeholder="gemini-2.5-flash">
-    <p class="muted">Hay bị báo hết hạn mức? Thử bản “flash-lite”.</p>
+    <div class="row"><select id="inModel" aria-label="Model"></select><button id="btnModels">↻ Tải lại</button></div>
+    <p class="muted" id="modelInfo"></p>
+    <p class="muted">Không biết chọn gì? Để <b>gemini-flash-latest</b>: Google tự trỏ nó sang bản Flash mới nhất. Khi model đang chọn quá tải hoặc hết hạn mức, app tự dùng tạm bản “flash-lite” cho lần đó.</p>
   </div>
   <div class="d-foot"><button id="btnCancelSettings">Huỷ</button><button class="primary" id="btnSaveSettings">Lưu</button></div>
 </dialog>
@@ -384,6 +395,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const uid = () => Math.random().toString(36).slice(2, 9);
+if (/Mac/.test(navigator.platform)) document.querySelectorAll("kbd").forEach(k => { if (k.textContent === "Ctrl" && /^[SV]$/.test(k.nextElementSibling?.textContent)) k.textContent = "⌘"; });
 const natural = (a, b) => a.localeCompare(b, undefined, { numeric: true });
 const VERDICT = { understood: "✅ Hiểu đúng", partial: "🟡 Hiểu một phần", misunderstood: "❌ Hiểu chưa đúng" };
 
@@ -435,7 +447,8 @@ async function loadCourses(pick) {
   const list = (await entries(srcDir)).filter(([, h]) => h.kind === "directory").map(([n]) => n).sort(natural);
   const sel = $("#selCourse");
   sel.disabled = !list.length;
-  sel.innerHTML = list.length ? list.map(c => `<option>${esc(c)}</option>`).join("") : `<option>(chưa có — bấm ＋)</option>`;
+  const titles = await Promise.all(list.map(async c => { try { return jsyaml.load(await readText(await srcDir.getDirectoryHandle(c), "_course.yaml")).title || c; } catch { return c; } }));
+  sel.innerHTML = list.length ? list.map((c, i) => `<option value="${esc(c)}">${esc(titles[i])}</option>`).join("") : `<option>(chưa có — bấm ＋)</option>`;
   if (pick && list.includes(pick)) sel.value = pick;
   if (list.length) await openCourse(sel.value); else showWelcomeNoCourse();
 }
@@ -511,8 +524,81 @@ function toYaml() {
 async function save() {
   if (!lec) return;
   await writeFile(await courseDir(), lectureFile, toYaml());
-  dirty = false; setStatus("✓ đã lưu lúc " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+  dirty = false;
+  let extra = ""; try { if (!(await saveMarkdown())) extra = " · không ghi .md vì đã có file cùng tên do bạn tự viết"; } catch (e) { extra = " · chưa ghi được .md: " + e.message; }
+  setStatus("✓ đã lưu lúc " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + extra + aiNote); aiNote = "";
 }
+
+/* =============== bản .md nằm cạnh file .yaml, ghi lại mỗi lần lưu =============== */
+const MD_MARK = "<!-- studyboard:auto";
+async function saveMarkdown() {
+  const name = lectureFile.replace(/\.yaml$/, "") + ".md", text = toMarkdown();   // chụp lại trước mọi await, phòng khi người dùng chuyển bài
+  const dir = await courseDir();
+  let old = null; try { old = await readText(dir, name); } catch (e) { if (e.name !== "NotFoundError") throw e; }
+  if (old && !old.startsWith(MD_MARK)) return false;   // file người dùng tự viết: không đè
+  if (text !== old) await writeFile(dir, name, text);
+  return true;
+}
+function plainMd(src) {   // chữ màu → chữ đậm, một dấu xuống dòng → ngắt dòng thật
+  const t = (src || "").trim()
+    .replace(/<span data-c="[a-z]+">([\s\S]*?)<\/span>/g, (_, x) => x.includes("**") ? x : `**${x}**`)
+    .replace(/<mark data-c="[a-z]+">/g, "<mark>");
+  let inMath = false; const lines = t.split("\n");
+  return lines.map((l, i) => {
+    if ((l.match(/\$\$/g) || []).length % 2) inMath = !inMath;
+    return !inMath && l.trim() && lines[i + 1]?.trim() ? l.trimEnd() + "  " : l;
+  }).join("\n");
+}
+function toMarkdown() {
+  const KIND = { understood: "TIP", partial: "WARNING", misunderstood: "CAUTION" };
+  const box = (kind, t) => `> [!${kind}]\n` + t.split("\n").map(l => l.trim() ? "> " + l : ">").join("\n");
+  const check = (c, name) => {
+    if (!c || !KIND[c.verdict]) return [];
+    const qa = (c.qa || []).map(x => `**Hỏi:** ${x.q}\n\n**Mình trả lời:** ${x.a}`).join("\n\n");
+    return [box(KIND[c.verdict], `**${name}: ${VERDICT[c.verdict]}**\n\n${plainMd(c.feedback)}` + (qa ? "\n\n" + qa : ""))];
+  };
+  const out = [`${MD_MARK} — tự tạo từ ${lectureFile}, đừng sửa ở đây vì sẽ bị ghi đè -->`, `# ${lec.title}`, ...check(lec.looseCheck, "Kiểm tra")];
+  const vi = b => b.title_vi ? [`*${b.title_vi}*`] : [];
+  for (const b of lec.blocks) {
+    if (b.type === "sec") { out.push(`## ${b.title || "Mục chưa đặt tên"}`, ...vi(b), ...check(b.check, "Kiểm tra mục")); continue; }
+    out.push(`### ${b.title || "(chưa đặt tiêu đề)"}`, ...vi(b), ...b.images.map(i => `![](${encodeURI(i)})`));
+    if (b.note.trim()) out.push(plainMd(b.note));
+    out.push(...check(b.check, "Nhận xét của AI"));
+  }
+  return out.join("\n\n") + "\n";
+}
+
+/* =============== sách: một thư mục dùng chung, nằm đâu trên máy cũng được =============== */
+$("#btnBooks").onclick = async () => {
+  if (!window.showDirectoryPicker) { alert("Hãy mở trang này bằng Chrome hoặc Edge."); return; }
+  let h; try { h = await showDirectoryPicker({ id: "books", mode: "read" }); } catch { return; }
+  await kvSet("books", h); showBooks(h);
+};
+async function findBooks(dir, prefix = "", depth = 0) {
+  const o = [];
+  for (const [n, h] of await entries(dir)) {
+    if (n.startsWith(".")) continue;
+    if (h.kind === "file") { if (/\.pdf$/i.test(n)) o.push([prefix + n, h]); }
+    else if (depth < 2) o.push(...await findBooks(h, prefix + n + "/", depth + 1));
+  }
+  return o.sort((a, b) => natural(a[0], b[0]));
+}
+async function showBooks(h) {
+  const box = $("#bookList"); $("#btnBooks").textContent = "Đổi";
+  try {
+    if ((await h.queryPermission({ mode: "read" })) !== "granted") {
+      box.innerHTML = `<button>↩︎ Mở lại “${esc(h.name)}”</button>`;
+      box.firstChild.onclick = async () => { if ((await h.requestPermission({ mode: "read" })) === "granted") showBooks(h); };
+      return;
+    }
+    const list = await findBooks(h);
+    box.innerHTML = list.length ? list.map(([n]) => `<button title="${esc(n)}">${esc(n.split("/").pop().replace(/\.pdf$/i, ""))}</button>`).join("") : `<div class="muted">Không thấy file PDF nào.</div>`;
+    if (list.length) [...box.children].forEach((b, i) => b.onclick = async () => {
+      try { window.open(URL.createObjectURL(await list[i][1].getFile()), "_blank"); } catch (e) { alert("Không mở được sách: " + e.message); }
+    });
+  } catch { box.innerHTML = `<div class="muted">Không đọc được thư mục sách. Bấm “Đổi” để chọn lại.</div>`; }
+}
+kvGet("books").then(h => { if (h) showBooks(h); });
 $("#btnSave").onclick = save;
 const setSide = hidden => { document.body.classList.toggle("side-hidden", hidden); localStorage.setItem("sideHidden", hidden ? "1" : ""); };
 setSide(localStorage.getItem("sideHidden") === "1");
@@ -1249,20 +1335,92 @@ function caretRect(ta) {
 
 /* =============== Gemini =============== */
 const getKey = () => localStorage.getItem("gemini_key") || "";
-const getModel = () => localStorage.getItem("gemini_model") || "gemini-2.5-flash";
-$("#btnSettings").onclick = () => { $("#inKey").value = getKey(); $("#inModel").value = getModel(); $("#dlgSettings").showModal(); };
+const DEFAULT_MODEL = "gemini-flash-latest";   // bí danh Google luôn trỏ sang bản Flash mới nhất
+const getModel = () => localStorage.getItem("gemini_model") || DEFAULT_MODEL;
+let models = null, newModels = new Set(), modelReq = 0;
+async function fetchModels(key) {
+  const all = []; let page = "";
+  do {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000" + (page ? "&pageToken=" + encodeURIComponent(page) : ""), { headers: { "x-goog-api-key": key } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error?.message || r.statusText || "lỗi " + r.status);
+    all.push(...(j.models || [])); page = j.nextPageToken || "";
+  } while (page);
+  /* chỉ giữ model đọc ảnh + viết chữ; bỏ loại chuyên tạo ảnh, giọng nói… */
+  return all.map(m => ({ id: m.name.replace(/^models\//, ""), label: m.displayName || "", methods: m.supportedGenerationMethods || [] }))
+    .filter(m => m.id.startsWith("gemini") && m.methods.includes("generateContent") && !/image|tts|audio|live|embedding|robotics|computer-use/.test(m.id))
+    .sort((a, b) => natural(b.id, a.id));
+}
+function renderModels(pick) {
+  const ids = (models || []).map(m => m.id), opt = (id, label) => `<option value="${esc(id)}">${newModels.has(id) ? "🆕 " : ""}${esc(id)}${label && label !== id ? " — " + esc(label) : ""}</option>`;
+  const group = (name, f) => { const l = (models || []).filter(f); return l.length ? `<optgroup label="${name}">${l.map(m => opt(m.id, m.label)).join("")}</optgroup>` : ""; };
+  const latest = m => /-latest$/.test(m.id), pre = m => !latest(m) && /preview|exp/.test(m.id);
+  $("#inModel").innerHTML = (ids.includes(pick) ? "" : opt(pick, models ? "không còn trong danh sách của Google" : "")) +
+    group("Tự cập nhật lên bản mới nhất", latest) + group("Phiên bản cố định", m => !latest(m) && !pre(m)) + group("Bản thử nghiệm", pre);
+  $("#inModel").value = pick;
+}
+async function loadModels(key) {
+  const req = ++modelReq, info = $("#modelInfo");
+  if (!key) { info.textContent = "Dán API key để tải danh sách model."; return; }
+  info.textContent = "Đang tải danh sách model…";
+  try {
+    const list = await fetchModels(key); if (req !== modelReq) return;
+    models = list;
+    let known = null; try { known = JSON.parse(localStorage.getItem("gemini_known")); } catch {}
+    newModels = new Set(known ? list.map(m => m.id).filter(id => !known.includes(id)) : []);
+    if (!known) localStorage.setItem("gemini_known", JSON.stringify(list.map(m => m.id)));
+    $("#btnSettings").classList.toggle("has-new", newModels.size > 0);
+    renderModels($("#inModel").value || getModel());
+    info.textContent = `${list.length} model dùng được với key này` + (newModels.size ? ` · ${newModels.size} model mới` : "") + ".";
+  } catch (e) { if (req === modelReq) info.textContent = "Không tải được danh sách: " + e.message; }
+}
+function closeSettings() {
+  if (models && newModels.size) { localStorage.setItem("gemini_known", JSON.stringify(models.map(m => m.id))); newModels.clear(); $("#btnSettings").classList.remove("has-new"); }
+}
+$("#btnSettings").onclick = () => { $("#inKey").value = getKey(); renderModels(getModel()); $("#dlgSettings").showModal(); loadModels(getKey()); };
+$("#dlgSettings").addEventListener("close", closeSettings);
+$("#inKey").onchange = () => loadModels($("#inKey").value.trim());
+$("#btnModels").onclick = () => loadModels($("#inKey").value.trim());
 $("#btnCancelSettings").onclick = () => $("#dlgSettings").close();
-$("#btnSaveSettings").onclick = () => { localStorage.setItem("gemini_key", $("#inKey").value.trim()); localStorage.setItem("gemini_model", $("#inModel").value.trim() || "gemini-2.5-flash"); $("#dlgSettings").close(); };
+$("#btnSaveSettings").onclick = () => { localStorage.setItem("gemini_key", $("#inKey").value.trim()); localStorage.setItem("gemini_model", $("#inModel").value || DEFAULT_MODEL); $("#dlgSettings").close(); };
+if (getKey()) loadModels(getKey());   // mỗi lần mở app: xem có model mới không
 function needKey() { if (getKey()) return false; $("#btnSettings").click(); return true; }
 
+/* Quá tải (503/500/504) hoặc hết hạn mức (429) → tự thử model nhẹ hơn, chỉ cho lần gọi đó; model đã chọn giữ nguyên */
+let aiNote = "";
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function lighterModels(cur) {
+  if (!models) { try { models = await fetchModels(getKey()); } catch { return []; } }
+  const rank = m => /-latest$/.test(m.id) ? 0 : /preview|exp/.test(m.id) ? 2 : 1;
+  return models.filter(m => /flash-lite/.test(m.id) && m.id !== cur).sort((a, b) => rank(a) - rank(b) || natural(b.id, a.id)).slice(0, 2).map(m => m.id);
+}
 async function gemini(parts, schema) {
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(getModel())}:generateContent`, {
+  const main = getModel(), busy = e => [429, 500, 503, 504].includes(e.status);
+  let first;
+  try { return await geminiCall(main, parts, schema); } catch (e) { if (!busy(e)) throw e; first = e; }
+  if (first.status !== 429) {   // quá tải thường chỉ thoáng qua: thử lại một lần
+    setStatus(`${main} đang quá tải, thử lại…`); await wait(2000);
+    try { const out = await geminiCall(main, parts, schema); setStatus(dirty ? "● chưa lưu" : ""); return out; } catch (e) { if (!busy(e)) throw e; first = e; }
+  }
+  const why = first.status === 429 ? "hết hạn mức" : "quá tải";
+  for (const m of await lighterModels(main)) {
+    setStatus(`${main} ${why}, đang dùng tạm ${m}…`);
+    try { const out = await geminiCall(m, parts, schema); aiNote = ` · AI dùng tạm ${m} vì ${main} ${why}`; setStatus((dirty ? "● chưa lưu" : "") + aiNote); return out; }
+    catch (e) { if (!busy(e) && e.status !== 404) throw e; }
+  }
+  setStatus(dirty ? "● chưa lưu" : "");
+  throw first;
+}
+async function geminiCall(model, parts, schema) {
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": getKey() },
     body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { responseMimeType: "application/json", responseSchema: schema } }) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) {
     const m = j.error?.message || r.statusText;
-    throw new Error(r.status === 429 ? "Hết hạn mức Gemini (429). Đợi một lúc hoặc đổi sang model nhẹ hơn trong ⚙️.\n" + m : m);
+    throw Object.assign(new Error(r.status === 429 ? "Hết hạn mức Gemini (429). Đợi một lúc hoặc đổi model trong ⚙️.\n" + m
+      : r.status >= 500 ? "Gemini đang quá tải, model nhẹ hơn cũng chưa trả lời được. Đợi vài phút rồi thử lại.\n" + m
+      : r.status === 404 ? `Model “${model}” không dùng được nữa. Vào ⚙️ Gemini chọn model khác.\n` + m : m), { status: r.status });
   }
   return JSON.parse(j.candidates[0].content.parts.map(p => p.text || "").join(""));
 }
