@@ -11,14 +11,14 @@ Repo này **chỉ chứa trình soạn**, không chứa ghi chú của ai. Ghi c
 1. **Settings → Pages → Source: GitHub Actions**.
 2. Tab **Actions** → workflow **Deploy editor to GitHub Pages** → **Run workflow**.
 3. Mở `https://<tên-bạn>.github.io/studyboard-editor/` bằng Chrome hoặc Edge → bấm **Cài đặt app** ở cuối thanh địa chỉ.
-4. Trong app: **📁 Mở thư mục ghi chú** → chọn **thư mục repo ghi chú** của bạn (thư mục có `src/`).
+4. Trong app: **📁 Open notes folder** → chọn **thư mục repo ghi chú** của bạn (thư mục có `src/`).
 
 ## File được lưu thế nào
 
 - `src/<khoá>/<bài>.yaml`: file gốc của app.
 - `src/<khoá>/<bài>.md`: bản Markdown, app tự ghi lại mỗi lần lưu. Đừng sửa file này.
 - `src/<khoá>/img/`: ảnh.
-- Sách PDF: để chung một thư mục ở đâu cũng được, bấm **Sách → Chọn thư mục**. App chỉ đọc, không chép vào repo ghi chú.
+- Sách PDF: để chung một thư mục ở đâu cũng được, bấm **Books → Choose folder**. App chỉ đọc, không chép vào repo ghi chú.
 
 ## Chọn model Gemini
 

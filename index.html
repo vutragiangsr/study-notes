@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -285,7 +285,7 @@
 
   dialog select { flex:1; min-width:0; border:none; background:rgba(120,120,128,.12); border-radius:10px; padding:7px 10px; }
   .row { display:flex; gap:8px; }
-  #btnSettings.has-new::after { content:"model mới"; margin-left:6px; font-size:11px; background:var(--acc); color:#fff; border-radius:999px; padding:1px 7px; }
+  #btnSettings.has-new::after { content:"new model"; margin-left:6px; font-size:11px; background:var(--acc); color:#fff; border-radius:999px; padding:1px 7px; }
   #bookList { max-height:28vh; overflow:auto; padding:0 6px 10px; }
   #bookList button { display:block; width:100%; text-align:left; background:none; font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #bookList button:hover { background:rgba(120,120,128,.12); }
@@ -352,56 +352,56 @@
 <body>
 
 <aside>
-  <div class="brand">📒 StudyBoard-DIY <span style="font-weight:400;color:#8c959f;font-size:12px">v9</span></div>
+  <div class="brand">📒 StudyBoard-DIY <span style="font-weight:400;color:#8c959f;font-size:12px">v10</span></div>
   <div class="side-sec" id="folderBox"></div>
-  <div class="side-label">Khoá học <button class="flat" id="btnNewCourse" title="Thêm khoá học" hidden>＋</button></div>
+  <div class="side-label">Courses <button class="flat" id="btnNewCourse" title="Add course" hidden>＋</button></div>
   <div class="side-sec"><select id="selCourse" disabled><option>—</option></select></div>
-  <div class="side-label">Bài giảng <button class="flat" id="btnNewLecture" title="Thêm bài giảng" hidden>＋</button></div>
+  <div class="side-label">Lectures <button class="flat" id="btnNewLecture" title="Add lecture" hidden>＋</button></div>
   <div id="lectureList"></div>
-  <div class="side-label">Sách <button class="flat" id="btnBooks" title="Chọn thư mục chứa sách (dùng chung cho mọi khoá)">Chọn thư mục</button></div>
+  <div class="side-label">Books <button class="flat" id="btnBooks" title="Choose the folder with your books (shared by all courses)">Choose folder</button></div>
   <div id="bookList"></div>
   <div class="side-foot"><button id="btnSettings">⚙️ Gemini</button></div>
 </aside>
 
 <div id="wrap">
   <div class="topbar" id="topbar">
-    <button class="icon" id="btnSide" title="Ẩn/hiện thanh bên (Ctrl+\)" aria-label="Ẩn/hiện thanh bên"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.75" y="2.75" width="14.5" height="12.5" rx="3"/><line x1="6.75" y1="2.75" x2="6.75" y2="15.25"/></svg></button>
+    <button class="icon" id="btnSide" title="Show/hide sidebar (Ctrl+\)" aria-label="Show/hide sidebar"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.75" y="2.75" width="14.5" height="12.5" rx="3"/><line x1="6.75" y1="2.75" x2="6.75" y2="15.25"/></svg></button>
     <span id="status"></span>
-    <button id="btnReviewAll" hidden title="AI nhận xét mọi note chưa được nhận xét (hoặc đã sửa sau lần nhận xét)">✨ Nhận xét cả bài</button>
-    <button id="btnTitles" hidden title="AI đặt tiêu đề Anh/Việt và chia mục cho các note còn trống">✨ AI đặt tiêu đề</button>
-    <button id="btnPdf" hidden title="In hoặc lưu bài này thành PDF">🖨 Xuất PDF</button>
-    <button id="btnSave" hidden>Lưu <span class="keys"><kbd>Ctrl</kbd>+<kbd>S</kbd></span></button>
+    <button id="btnReviewAll" hidden title="AI reviews every note that has no review yet (or was edited since)">✨ Review lecture</button>
+    <button id="btnTitles" hidden title="AI adds English/Vietnamese titles and sections where missing">✨ Add titles</button>
+    <button id="btnPdf" hidden title="Print this lecture or save it as PDF">🖨 Export PDF</button>
+    <button id="btnSave" hidden>Save <span class="keys"><kbd>Ctrl</kbd>+<kbd>S</kbd></span></button>
   </div>
   <div class="page" id="page">
     <div class="welcome">
-      <h2>Chào bạn 👋</h2>
-      <p>Chọn thư mục ghi chú của bạn: thư mục có <code>src/</code>, hoặc một thư mục trống nếu mới bắt đầu.</p>
-      <div class="go"><button class="primary" id="btnReopen" hidden></button><button class="primary" id="btnOpen">📁 Mở thư mục ghi chú</button></div>
+      <h2>Welcome 👋</h2>
+      <p>Choose your notes folder: one that contains <code>src/</code>, or an empty folder if you are just starting.</p>
+      <div class="go"><button class="primary" id="btnReopen" hidden></button><button class="primary" id="btnOpen">📁 Open notes folder</button></div>
     </div>
   </div>
 </div>
 <div class="footbar" id="footbar" hidden>
-  <span>📋 Chụp rồi <kbd>Ctrl</kbd>+<kbd>V</kbd> → note mới (đang viết note thì thêm ảnh vào note đó)</span>
-  <span>gõ <kbd>-</kbd> <kbd>1.</kbd> <kbd>[]</kbd> <kbd>#</kbd> + cách → danh sách / tiêu đề</span>
-  <span><kbd>\</kbd> ký hiệu · <kbd>Ctrl</kbd>+<kbd>M</kbd> công thức · <kbd>Esc</kbd> xong</span>
+  <span>📋 Screenshot, then <kbd>Ctrl</kbd>+<kbd>V</kbd> → new note (or adds to the open note)</span>
+  <span>type <kbd>-</kbd> <kbd>1.</kbd> <kbd>[]</kbd> <kbd>#</kbd> + space → list / heading</span>
+  <span><kbd>\</kbd> symbols · <kbd>Ctrl</kbd>+<kbd>M</kbd> formula · <kbd>Esc</kbd> done</span>
 </div>
 
 <div id="ac"></div>
 <div id="colorPop"></div>
 
 <div id="mathPop">
-  <div class="mp-head">∑ Công thức <button class="flat" id="mpClose" title="Đóng (Esc)">✕</button></div>
+  <div class="mp-head">∑ Formula <button class="flat" id="mpClose" title="Close (Esc)">✕</button></div>
   <div class="mp-body"><math-field id="mf"></math-field></div>
   <div class="mp-foot">
-    <label><input type="checkbox" id="mfBlock"> Riêng một dòng</label>
-    <span class="grow">Giữ <kbd>Shift</kbd>: Hy Lạp hoa · Nhấn giữ một phím: thêm biến thể</span>
-    <button id="mfKb">⌨️ Ẩn/hiện bàn phím</button>
-    <button class="primary" id="mfInsert">Chèn <kbd>Enter</kbd></button>
+    <label><input type="checkbox" id="mfBlock"> On its own line</label>
+    <span class="grow">Hold <kbd>Shift</kbd>: Greek capitals · Press and hold a key: more variants</span>
+    <button id="mfKb">⌨️ Show/hide keyboard</button>
+    <button class="primary" id="mfInsert">Insert <kbd>Enter</kbd></button>
   </div>
 </div>
 
 <div id="panel">
-  <div class="p-head"><span id="pTitle">🧠 Kiểm tra</span><button class="flat" id="pClose">✕</button></div>
+  <div class="p-head"><span id="pTitle">🧠 Quiz</span><button class="flat" id="pClose">✕</button></div>
   <div class="p-body" id="pBody"></div>
   <div class="p-foot" id="pFoot"></div>
 </div>
@@ -409,14 +409,14 @@
 <dialog id="dlgSettings">
   <div class="d-body">
     <h3 style="margin-top:0">⚙️ Gemini</h3>
-    <p class="muted">API key tạo miễn phí bằng tài khoản Google của bạn tại <b>aistudio.google.com/apikey</b>. Key chỉ lưu trong trình duyệt này, không ghi vào thư mục ghi chú.</p>
+    <p class="muted">Create a free API key with your Google account at <b>aistudio.google.com/apikey</b>. The key is stored only in this browser, never in your notes folder.</p>
     <input type="password" id="inKey" placeholder="AIza...">
     <p style="margin:14px 0 4px">Model</p>
-    <div class="row"><select id="inModel" aria-label="Model"></select><button id="btnModels">↻ Tải lại</button></div>
+    <div class="row"><select id="inModel" aria-label="Model"></select><button id="btnModels">↻ Refresh</button></div>
     <p class="muted" id="modelInfo"></p>
-    <p class="muted">Không biết chọn gì? Để <b>gemini-flash-latest</b>: Google tự trỏ nó sang bản Flash mới nhất. Khi model đang chọn quá tải hoặc hết hạn mức, app tự dùng tạm bản “flash-lite” cho lần đó.</p>
+    <p class="muted">Not sure? Keep <b>gemini-flash-latest</b>: Google always points it to the newest Flash model. If your model is overloaded or out of quota, the app uses a “flash-lite” model for that request.</p>
   </div>
-  <div class="d-foot"><button id="btnCancelSettings">Huỷ</button><button class="primary" id="btnSaveSettings">Lưu</button></div>
+  <div class="d-foot"><button id="btnCancelSettings">Cancel</button><button class="primary" id="btnSaveSettings">Save</button></div>
 </dialog>
 
 <script>
@@ -424,10 +424,13 @@
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const count = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+/* nhận xét lưu từ trước v10 có nhãn tiếng Việt: đổi nhãn khi hiển thị, không sửa file */
+const enLabels = t => (t || "").replace(/^\*\*Đúng:\*\*/gm, "**Correct:**").replace(/^\*\*Cần sửa \/ bổ sung:\*\*/gm, "**To fix / add:**").replace(/^\*\*Mở rộng:\*\*/gm, "**Go further:**");
 const uid = () => Math.random().toString(36).slice(2, 9);
 if (/Mac/.test(navigator.platform)) document.querySelectorAll("kbd").forEach(k => { if (k.textContent === "Ctrl" && /^[SV]$/.test(k.nextElementSibling?.textContent)) k.textContent = "⌘"; });
 const natural = (a, b) => a.localeCompare(b, undefined, { numeric: true });
-const VERDICT = { understood: "✅ Hiểu đúng", partial: "🟡 Hiểu một phần", misunderstood: "❌ Hiểu chưa đúng" };
+const VERDICT = { understood: "✅ Understood", partial: "🟡 Partly understood", misunderstood: "❌ Not quite right" };
 
 /* =============== trạng thái =============== */
 let rootDir = null, srcDir = null, courseSlug = null, lectureFile = null;
@@ -438,7 +441,7 @@ const imgCache = new Map();
 const imgSize = new Map();   // url ảnh → [rộng, cao], để chừa đúng chỗ trước khi ảnh nạp xong
 
 const setStatus = t => $("#status").textContent = t;
-function markDirty() { dirty = true; setStatus("● chưa lưu"); }
+function markDirty() { dirty = true; setStatus("● unsaved"); }
 window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 $("#wrap").addEventListener("scroll", e => $("#topbar").classList.toggle("scrolled", e.target.scrollTop > 4));
 
@@ -449,7 +452,7 @@ async function kvGet(k) { try { const db = await idb(); return await new Promise
 
 (async () => {
   const h = await kvGet("root");
-  if (h) { const b = $("#btnReopen"); b.hidden = false; $("#btnOpen").className = ""; $("#btnOpen").textContent = "📁 Mở thư mục khác"; b.textContent = "↩︎ Mở lại “" + h.name + "”";
+  if (h) { const b = $("#btnReopen"); b.hidden = false; $("#btnOpen").className = ""; $("#btnOpen").textContent = "📁 Open another folder"; b.textContent = "↩︎ Reopen “" + h.name + "”";
     b.onclick = async () => { if ((await h.requestPermission({ mode: "readwrite" })) === "granted") useRoot(h); }; }
 })();
 
@@ -461,7 +464,7 @@ const courseDir = () => srcDir.getDirectoryHandle(courseSlug);
 const imgDir = async () => (await courseDir()).getDirectoryHandle("img", { create: true });
 
 $("#btnOpen").onclick = async () => {
-  if (!window.showDirectoryPicker) { alert("Hãy mở trang này bằng Chrome hoặc Edge."); return; }
+  if (!window.showDirectoryPicker) { alert("Please open this page in Chrome or Edge."); return; }
   let h; try { h = await showDirectoryPicker({ mode: "readwrite" }); } catch { return; }
   await kvSet("root", h); useRoot(h);
 };
@@ -479,14 +482,14 @@ async function loadCourses(pick) {
   const sel = $("#selCourse");
   sel.disabled = !list.length;
   const titles = await Promise.all(list.map(async c => { try { return jsyaml.load(await readText(await srcDir.getDirectoryHandle(c), "_course.yaml")).title || c; } catch { return c; } }));
-  sel.innerHTML = list.length ? list.map((c, i) => `<option value="${esc(c)}">${esc(titles[i])}</option>`).join("") : `<option>(chưa có — bấm ＋)</option>`;
+  sel.innerHTML = list.length ? list.map((c, i) => `<option value="${esc(c)}">${esc(titles[i])}</option>`).join("") : `<option>(none yet — click ＋)</option>`;
   if (pick && list.includes(pick)) sel.value = pick;
   if (list.length) await openCourse(sel.value); else showWelcomeNoCourse();
 }
 $("#selCourse").onchange = async e => { if (await leaveOk()) openCourse(e.target.value); else e.target.value = courseSlug; };
 
 function showWelcomeNoCourse() {
-  $("#page").innerHTML = `<div class="welcome"><h2>Tạo khoá học đầu tiên</h2><p>Mỗi khoá là một nhóm bài giảng, ví dụ “MIT 18.06 Linear Algebra”.</p><div class="go"><button class="primary" id="goCourse">＋ Tạo khoá học</button></div></div>`;
+  $("#page").innerHTML = `<div class="welcome"><h2>Create your first course</h2><p>A course is a group of lectures, for example “MIT 18.06 Linear Algebra”.</p><div class="go"><button class="primary" id="goCourse">＋ New course</button></div></div>`;
   $("#goCourse").onclick = () => $("#btnNewCourse").click();
 }
 
@@ -497,7 +500,7 @@ async function openCourse(slug) {
   const files = [...$("#lectureList").children].map(d => d.dataset.f);
   const last = localStorage.getItem("lastLecture:" + slug);
   if (files.length) await openLecture(files.includes(last) ? last : files.at(-1));
-  else { lec = null; $("#page").innerHTML = `<div class="welcome"><h2>Khoá này chưa có bài</h2><div class="go"><button class="primary" id="goLecture">＋ Tạo bài đầu tiên</button></div></div>`; $("#goLecture").onclick = () => $("#btnNewLecture").click(); }
+  else { lec = null; $("#page").innerHTML = `<div class="welcome"><h2>No lectures in this course yet</h2><div class="go"><button class="primary" id="goLecture">＋ Create the first lecture</button></div></div>`; $("#goLecture").onclick = () => $("#btnNewLecture").click(); }
 }
 
 async function refreshLectureList() {
@@ -520,7 +523,7 @@ async function openLecture(f) {
   for (const n of d.notes || []) {
     const s = n.section || "";
     if (s !== cur) { cur = s; if (s) blocks.push({ type: "sec", id: uid(), title: s, title_vi: n.section_vi || "", check: checks[s] || null }); }
-    blocks.push({ type: "note", id: uid(), title: n.title === "(chưa đặt tiêu đề)" ? "" : (n.title || ""), title_vi: n.title_vi || "", images: n.images || (n.image ? [n.image] : []), note: n.note || "", check: n.check || null });
+    blocks.push({ type: "note", id: uid(), title: /^\((untitled|chưa đặt tiêu đề)\)$/.test(n.title) ? "" : (n.title || ""), title_vi: n.title_vi || "", images: n.images || (n.image ? [n.image] : []), note: n.note || "", check: n.check || null });
   }
   for (const s of d.empty_sections || []) blocks.push({ type: "sec", id: uid(), title: s.title, title_vi: s.title_vi || "", check: null });
   if (narrow.matches) setSide(true);
@@ -539,7 +542,7 @@ function toYaml() {
     secHasNote = true;
     const o = {};
     if (sec) { o.section = sec.title; if (sec.title_vi) o.section_vi = sec.title_vi; }
-    o.title = b.title || "(chưa đặt tiêu đề)";
+    o.title = b.title || "(untitled)";
     if (b.title_vi) o.title_vi = b.title_vi;
     if (b.images.length === 1) o.image = b.images[0]; else if (b.images.length > 1) o.images = [...b.images];
     if (b.note) o.note = b.note.endsWith("\n") ? b.note : b.note + "\n";
@@ -558,8 +561,8 @@ async function save() {
   if (!lec) return;
   await writeFile(await courseDir(), lectureFile, toYaml());
   dirty = false;
-  let extra = ""; try { if (!(await saveMarkdown())) extra = " · không ghi .md vì đã có file cùng tên do bạn tự viết"; } catch (e) { extra = " · chưa ghi được .md: " + e.message; }
-  setStatus("✓ đã lưu lúc " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + extra + aiNote); aiNote = "";
+  let extra = ""; try { if (!(await saveMarkdown())) extra = " · .md not written: you already have your own file with that name"; } catch (e) { extra = " · could not write .md: " + e.message; }
+  setStatus("✓ saved at " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + extra + aiNote); aiNote = "";
 }
 
 /* =============== bản .md nằm cạnh file .yaml, ghi lại mỗi lần lưu =============== */
@@ -587,23 +590,23 @@ function toMarkdown() {
   const box = (kind, t) => `> [!${kind}]\n` + t.split("\n").map(l => l.trim() ? "> " + l : ">").join("\n");
   const check = (c, name) => {
     if (!c || !KIND[c.verdict]) return [];
-    const qa = (c.qa || []).map(x => `**Hỏi:** ${x.q}\n\n**Mình trả lời:** ${x.a}`).join("\n\n");
-    return [box(KIND[c.verdict], `**${name}: ${VERDICT[c.verdict]}**\n\n${plainMd(c.feedback)}` + (qa ? "\n\n" + qa : ""))];
+    const qa = (c.qa || []).map(x => `**Question:** ${x.q}\n\n**My answer:** ${x.a}`).join("\n\n");
+    return [box(KIND[c.verdict], `**${name}: ${VERDICT[c.verdict]}**\n\n${plainMd(enLabels(c.feedback))}` + (qa ? "\n\n" + qa : ""))];
   };
-  const out = [`${MD_MARK} — tự tạo từ ${lectureFile}, đừng sửa ở đây vì sẽ bị ghi đè -->`, `# ${lec.title}`, ...check(lec.looseCheck, "Kiểm tra")];
+  const out = [`${MD_MARK} — generated from ${lectureFile}; do not edit, changes will be overwritten -->`, `# ${lec.title}`, ...check(lec.looseCheck, "Quiz")];
   const vi = b => b.title_vi ? [`*${b.title_vi}*`] : [];
   for (const b of lec.blocks) {
-    if (b.type === "sec") { out.push(`## ${b.title || "Mục chưa đặt tên"}`, ...vi(b), ...check(b.check, "Kiểm tra mục")); continue; }
-    out.push(`### ${b.title || "(chưa đặt tiêu đề)"}`, ...vi(b), ...b.images.map(i => `![](${encodeURI(i)})`));
+    if (b.type === "sec") { out.push(`## ${b.title || "Untitled section"}`, ...vi(b), ...check(b.check, "Section quiz")); continue; }
+    out.push(`### ${b.title || "(untitled)"}`, ...vi(b), ...b.images.map(i => `![](${encodeURI(i)})`));
     if (b.note.trim()) out.push(plainMd(b.note));
-    out.push(...check(b.check, "Nhận xét của AI"));
+    out.push(...check(b.check, "AI review"));
   }
   return out.join("\n\n") + "\n";
 }
 
 /* =============== sách: một thư mục dùng chung, nằm đâu trên máy cũng được =============== */
 $("#btnBooks").onclick = async () => {
-  if (!window.showDirectoryPicker) { alert("Hãy mở trang này bằng Chrome hoặc Edge."); return; }
+  if (!window.showDirectoryPicker) { alert("Please open this page in Chrome or Edge."); return; }
   let h; try { h = await showDirectoryPicker({ id: "books", mode: "read" }); } catch { return; }
   await kvSet("books", h); showBooks(h);
 };
@@ -617,19 +620,19 @@ async function findBooks(dir, prefix = "", depth = 0) {
   return o.sort((a, b) => natural(a[0], b[0]));
 }
 async function showBooks(h) {
-  const box = $("#bookList"); $("#btnBooks").textContent = "Đổi";
+  const box = $("#bookList"); $("#btnBooks").textContent = "Change";
   try {
     if ((await h.queryPermission({ mode: "read" })) !== "granted") {
-      box.innerHTML = `<button>↩︎ Mở lại “${esc(h.name)}”</button>`;
+      box.innerHTML = `<button>↩︎ Reopen “${esc(h.name)}”</button>`;
       box.firstChild.onclick = async () => { if ((await h.requestPermission({ mode: "read" })) === "granted") showBooks(h); };
       return;
     }
     const list = await findBooks(h);
-    box.innerHTML = list.length ? list.map(([n]) => `<button title="${esc(n)}">${esc(n.split("/").pop().replace(/\.pdf$/i, ""))}</button>`).join("") : `<div class="muted">Không thấy file PDF nào.</div>`;
+    box.innerHTML = list.length ? list.map(([n]) => `<button title="${esc(n)}">${esc(n.split("/").pop().replace(/\.pdf$/i, ""))}</button>`).join("") : `<div class="muted">No PDF files found.</div>`;
     if (list.length) [...box.children].forEach((b, i) => b.onclick = async () => {
-      try { window.open(URL.createObjectURL(await list[i][1].getFile()), "_blank"); } catch (e) { alert("Không mở được sách: " + e.message); }
+      try { window.open(URL.createObjectURL(await list[i][1].getFile()), "_blank"); } catch (e) { alert("Could not open the book: " + e.message); }
     });
-  } catch { box.innerHTML = `<div class="muted">Không đọc được thư mục sách. Bấm “Đổi” để chọn lại.</div>`; }
+  } catch { box.innerHTML = `<div class="muted">Could not read the books folder. Click “Change” to choose it again.</div>`; }
 }
 kvGet("books").then(h => { if (h) showBooks(h); });
 $("#btnSave").onclick = save;
@@ -663,7 +666,7 @@ $("#btnPdf").onclick = async () => {
 setInterval(() => { if (dirty) save(); }, 20000);
 
 $("#btnNewCourse").onclick = async () => {
-  const name = prompt("Tên khoá học, ví dụ: Harvard Stat 110");
+  const name = prompt("Course name, for example: Harvard Stat 110");
   if (!name) return;
   const slug = slugify(name) || "course";
   const dir = await srcDir.getDirectoryHandle(slug, { create: true });
@@ -672,7 +675,7 @@ $("#btnNewCourse").onclick = async () => {
 };
 $("#btnNewLecture").onclick = async () => {
   await leaveOk();
-  const title = prompt("Tên bài giảng, ví dụ: Lecture 22: Diagonalization And Powers Of A");
+  const title = prompt("Lecture name, for example: Lecture 22: Diagonalization And Powers Of A");
   if (!title) return;
   let f = slugify(title) + ".yaml"; const dir = await courseDir();
   const exist = (await entries(dir)).map(([n]) => n);
@@ -744,8 +747,8 @@ function md(src, inline) {
 }
 
 /* =============== Ô viết kiểu Apple Notes (soạn trực tiếp, lưu thành Markdown) =============== */
-const COLORS = { red: "Đỏ", orange: "Cam", green: "Xanh lá", blue: "Xanh dương", purple: "Tím" };
-const HLS = { yellow: "Vàng", green: "Xanh lá", blue: "Xanh dương", pink: "Hồng", purple: "Tím" };
+const COLORS = { red: "Red", orange: "Orange", green: "Green", blue: "Blue", purple: "Purple" };
+const HLS = { yellow: "Yellow", green: "Green", blue: "Blue", pink: "Pink", purple: "Purple" };
 try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch {}
 
 function mathAtom(t, block) {
@@ -954,14 +957,14 @@ function openColorPop(btn, el, kind) {
   const pop = $("#colorPop"); colorPopFor = el;
   const items = kind === "hl" ? HLS : COLORS;
   pop.innerHTML = Object.entries(items).map(([k, label]) => `<button data-c="${k}" class="sw ${kind}" title="${label}"><span class="${kind === "hl" ? "hl-" + k : "fc-" + k}">${kind === "hl" ? "" : "A"}</span></button>`).join("") +
-    `<button data-c="none" class="sw none" title="Bỏ màu">⊘</button>`;
+    `<button data-c="none" class="sw none" title="Remove color">⊘</button>`;
   const r = btn.getBoundingClientRect(); pop.style.left = r.left + "px"; pop.style.top = (r.bottom + 6) + "px"; pop.style.display = "flex";
   pop.querySelectorAll("button").forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => { pop.style.display = "none"; applyColor(el, kind, b.dataset.c); }; });
 }
 document.addEventListener("mousedown", e => { if (!e.target.closest("#colorPop, [data-pop]")) $("#colorPop").style.display = "none"; }, true);
 
 function setupRich(el, n, editing, paint) {
-  el.innerHTML = n.note.trim() ? richHTML(n.note) : (editing ? "<p><br></p>" : `<p class="ph">Bấm để viết giải thích…</p>`);
+  el.innerHTML = n.note.trim() ? richHTML(n.note) : (editing ? "<p><br></p>" : `<p class="ph">Click to write your explanation…</p>`);
   /* tích checklist ngay cả khi không sửa */
   el.addEventListener("mousedown", e => {
     const li = e.target.closest?.("li[data-check]");
@@ -1059,11 +1062,11 @@ function render(scrollToActive) {
     .filter(([, b]) => b.bottom > 60 && b.top < innerHeight).map(([id, b]) => [id, b.top]);
   const notes = lec.blocks.filter(b => b.type === "note");
   page.innerHTML = `
-    <textarea rows="1" class="t lec-title" placeholder="Tên bài giảng">${esc(lec.title)}</textarea>
-    <div class="lec-meta">📊 ${notes.length} note · ${notes.reduce((a, n) => a + n.images.length, 0)} ảnh</div>
+    <textarea rows="1" class="t lec-title" placeholder="Lecture name">${esc(lec.title)}</textarea>
+    <div class="lec-meta">📊 ${count(notes.length, "note")} · ${count(notes.reduce((a, n) => a + n.images.length, 0), "image")}</div>
     <div id="blocks"></div>
-    ${notes.length ? "" : `<div class="dropzone-hint">📋 Chụp màn hình bài giảng rồi nhấn <kbd>Ctrl</kbd>+<kbd>V</kbd> (hoặc kéo thả ảnh vào đây) để tạo note đầu tiên</div>`}
-    <div class="adders"><button id="addText">＋ Note chữ <kbd>Ctrl</kbd>+<kbd>Enter</kbd></button><button id="addSec">§ Mục mới</button></div>`;
+    ${notes.length ? "" : `<div class="dropzone-hint">📋 Take a screenshot of the lecture, then press <kbd>Ctrl</kbd>+<kbd>V</kbd> (or drop images here) to create the first note</div>`}
+    <div class="adders"><button id="addText">＋ Text note <kbd>Ctrl</kbd>+<kbd>Enter</kbd></button><button id="addSec">§ New section</button></div>`;
   const t = page.querySelector(".lec-title"); t.oninput = () => { lec.title = t.value; markDirty(); };
   $("#addText").onclick = () => { activeId = lec.blocks.at(-1)?.id ?? null; newNote(); };
   $("#addSec").onclick = () => { activeId = lec.blocks.at(-1)?.id ?? null; newSection(); };
@@ -1085,13 +1088,13 @@ function render(scrollToActive) {
 }
 
 function toolsHtml(extra = "") {
-  return `<div class="tools">${extra}<button class="flat" data-a="up" title="Lên">↑</button><button class="flat" data-a="down" title="Xuống">↓</button><button class="flat" data-a="del" title="Xoá">🗑</button></div>`;
+  return `<div class="tools">${extra}<button class="flat" data-a="up" title="Move up">↑</button><button class="flat" data-a="down" title="Move down">↓</button><button class="flat" data-a="del" title="Delete">🗑</button></div>`;
 }
 function wireTools(el, b) {
   el.querySelector("[data-a=up]").onclick = () => moveBlock(b, -1);
   el.querySelector("[data-a=down]").onclick = () => moveBlock(b, 1);
   el.querySelector("[data-a=del]").onclick = () => {
-    if (b.type === "note" && (b.note || b.images.length) && !confirm("Xoá note này?")) return;
+    if (b.type === "note" && (b.note || b.images.length) && !confirm("Delete this note?")) return;
     lec.blocks.splice(lec.blocks.indexOf(b), 1); if (activeId === b.id) activeId = null; markDirty(); render();
   };
 }
@@ -1101,19 +1104,19 @@ const LOOSE = { loose: true, get title() { return ""; }, get check() { return le
 function looseHead() {
   const el = document.createElement("div"); el.className = "sec";
   const c = lec.looseCheck;
-  el.innerHTML = `<div class="s-row"><span class="s-vi" style="flex:1">${lec.blocks.some(b => b.type === "sec") ? "Các note chưa thuộc mục nào" : "Bài này chưa chia mục: kiểm tra cả bài một lần, hoặc bấm ✨ AI đặt tiêu đề để chia mục"}</span>
+  el.innerHTML = `<div class="s-row"><span class="s-vi" style="flex:1">${lec.blocks.some(b => b.type === "sec") ? "Notes without a section" : "No sections yet: take a quiz on the whole lecture, or click ✨ Add titles to split it into sections"}</span>
     ${c ? `<span class="badge ${c.verdict}">${VERDICT[c.verdict]}</span>` : ""}
-    <button class="chk" data-a="check">🧠 ${c ? "Kiểm tra lại" : "Kiểm tra phần này"}</button></div>`;
+    <button class="chk" data-a="check">🧠 ${c ? "Quiz again" : "Quiz me on this"}</button></div>`;
   el.querySelector("[data-a=check]").onclick = () => checkSection(LOOSE);
   return el;
 }
 function secEl(s) {
   const el = document.createElement("div"); el.className = "sec"; el.dataset.id = s.id;
   el.innerHTML = `${toolsHtml()}
-    <textarea rows="1" class="t s-title" placeholder="Tên mục (tiếng Anh)">${esc(s.title)}</textarea>
-    <div class="s-row"><textarea rows="1" class="t s-vi" placeholder="Tên mục tiếng Việt" style="flex:1">${esc(s.title_vi)}</textarea>
+    <textarea rows="1" class="t s-title" placeholder="Section name (English)">${esc(s.title)}</textarea>
+    <div class="s-row"><textarea rows="1" class="t s-vi" placeholder="Section name in Vietnamese" style="flex:1">${esc(s.title_vi)}</textarea>
       ${sectionSummary(notesOfSection(s))}
-      <button class="chk" data-a="check" title="AI nhận xét từng note trong mục này">✨ Nhận xét mục này</button></div>`;
+      <button class="chk" data-a="check" title="AI reviews each note in this section">✨ Review section</button></div>`;
   el.querySelector(".s-title").oninput = e => { s.title = e.target.value; markDirty(); };
   el.querySelector(".s-vi").oninput = e => { s.title_vi = e.target.value; markDirty(); };
   el.querySelector("[data-a=check]").onclick = () => reviewNotes(notesOfSection(s));
@@ -1127,30 +1130,30 @@ const QUICK = [["λ", "\\lambda"], ["Σ", "\\sum_{i=1}^{n}"], ["√", "\\sqrt{}"
 function noteEl(n) {
   const el = document.createElement("div"); el.className = "note" + (n.id === activeId ? " active" : ""); el.dataset.id = n.id;
   const editing = n.id === activeId;
-  el.innerHTML = `${toolsHtml(`<button class="flat" data-a="rev" title="AI nhận xét cách bạn hiểu note này">✨ Nhận xét</button><button class="flat" data-a="img" title="Thêm ảnh vào note này">＋ Ảnh</button><button class="flat" data-a="sec" title="Bắt đầu mục mới từ note này">§</button>`)}
-    <textarea rows="1" class="t n-title" placeholder="Tiêu đề (để trống — ✨ AI sẽ đặt)">${esc(n.title)}</textarea>
-    <textarea rows="1" class="t n-vi" placeholder="Tiêu đề tiếng Việt">${esc(n.title_vi)}</textarea>
+  el.innerHTML = `${toolsHtml(`<button class="flat" data-a="rev" title="AI reviews your understanding of this note">✨ Review</button><button class="flat" data-a="img" title="Add images to this note">＋ Image</button><button class="flat" data-a="sec" title="Start a new section from this note">§</button>`)}
+    <textarea rows="1" class="t n-title" placeholder="Title (leave empty — ✨ AI will add one)">${esc(n.title)}</textarea>
+    <textarea rows="1" class="t n-vi" placeholder="Vietnamese title">${esc(n.title_vi)}</textarea>
     <figure></figure>
     ${editing ? `<div class="etools">
-        <button data-cmd="bold" title="Đậm (Cmd/Ctrl+B)"><b>B</b></button>
-        <button data-cmd="italic" title="Nghiêng (Cmd/Ctrl+I)"><i>I</i></button>
-        <button data-cmd="underline" title="Gạch chân (Cmd/Ctrl+U)"><u>U</u></button>
-        <button data-cmd="strikeThrough" title="Gạch ngang (Cmd/Ctrl+Shift+X)"><s>S</s></button>
+        <button data-cmd="bold" title="Bold (Cmd/Ctrl+B)"><b>B</b></button>
+        <button data-cmd="italic" title="Italic (Cmd/Ctrl+I)"><i>I</i></button>
+        <button data-cmd="underline" title="Underline (Cmd/Ctrl+U)"><u>U</u></button>
+        <button data-cmd="strikeThrough" title="Strikethrough (Cmd/Ctrl+Shift+X)"><s>S</s></button>
         <span class="sep"></span>
-        <button data-pop="fc" title="Màu chữ"><span class="fc-red">A</span><span class="caret">▾</span></button>
-        <button data-pop="hl" title="Tô sáng (Cmd/Ctrl+Shift+H: vàng)"><span class="hl-yellow">&nbsp;ab&nbsp;</span><span class="caret">▾</span></button>
+        <button data-pop="fc" title="Text color"><span class="fc-red">A</span><span class="caret">▾</span></button>
+        <button data-pop="hl" title="Highlight (Cmd/Ctrl+Shift+H: yellow)"><span class="hl-yellow">&nbsp;ab&nbsp;</span><span class="caret">▾</span></button>
         <span class="sep"></span>
-        <button data-cmd="h3" title="Tiêu đề nhỏ (gõ # rồi dấu cách)">Aa</button>
-        <button data-cmd="insertUnorderedList" title="Danh sách chấm (gõ - rồi dấu cách)">•≡</button>
-        <button data-cmd="insertOrderedList" title="Danh sách số (gõ 1. rồi dấu cách)">1≡</button>
-        <button data-cmd="check" title="Checklist (gõ [] rồi dấu cách)">☑</button>
-        <button data-cmd="code" title="Mã / thuật ngữ">&lt;/&gt;</button>
-        <button data-cmd="clear" title="Xoá định dạng">⌫ A</button>
+        <button data-cmd="h3" title="Heading (type # then space)">Aa</button>
+        <button data-cmd="insertUnorderedList" title="Bulleted list (type - then space)">•≡</button>
+        <button data-cmd="insertOrderedList" title="Numbered list (type 1. then space)">1≡</button>
+        <button data-cmd="check" title="Checklist (type [] then space)">☑</button>
+        <button data-cmd="code" title="Code / term">&lt;/&gt;</button>
+        <button data-cmd="clear" title="Clear formatting">⌫ A</button>
         <span class="sep"></span>
-        <button class="main" data-math title="Công thức (Ctrl+M)">∑</button>
+        <button class="main" data-math title="Formula (Ctrl+M)">∑</button>
         ${QUICK.slice(0, 9).map(([l, t]) => `<button data-tex="${esc(t)}" title="${esc(t)}">${l}</button>`).join("")}
       </div>` : ""}
-    <div class="callout${editing ? " editing" : ""}"><div class="lbl">ⓘ Note</div><div class="body rich" data-ph="Giải thích lại bằng lời của bạn… gõ \\ để chèn ký hiệu, Ctrl+M để viết công thức"></div></div>
+    <div class="callout${editing ? " editing" : ""}"><div class="lbl">ⓘ Note</div><div class="body rich" data-ph="Explain it in your own words… type \\ for symbols, Ctrl+M for a formula"></div></div>
     <div class="rv-slot">${reviewHtml(n)}</div>`;
 
   const body = el.querySelector(".callout .body");
@@ -1190,17 +1193,17 @@ async function drawImages(fig, n) {
   const list = n.images;
   fig.className = list.length > 1 ? "multi" : "";
   if (!list.length) {
-    fig.innerHTML = `<span class="add-img">＋ Thêm ảnh — bấm để chọn (chọn được nhiều), hoặc chọn note rồi dán</span>`;
+    fig.innerHTML = `<span class="add-img">＋ Add images — click to choose one or more, or select the note and paste</span>`;
     fig.querySelector(".add-img").onclick = () => pickImages(fs => addImages(fs, n.id));
     return;
   }
   /* ảnh đã có sẵn thì vẽ ngay, không đợi, để trang không co lại rồi giãn ra */
   const urls = list.every(x => imgCache.has(x)) ? list.map(x => imgCache.get(x)) : await Promise.all(list.map(imageURL));
   fig.innerHTML = list.map((rel, k) => `<div class="shot" data-k="${k}">
-      ${urls[k] ? `<img src="${urls[k]}" alt=""${imgSize.has(urls[k]) ? ` width="${imgSize.get(urls[k])[0]}" height="${imgSize.get(urls[k])[1]}"` : ""}>` : `<div class="missing">⚠ không tìm thấy ${esc(rel)}</div>`}
+      ${urls[k] ? `<img src="${urls[k]}" alt=""${imgSize.has(urls[k]) ? ` width="${imgSize.get(urls[k])[0]}" height="${imgSize.get(urls[k])[1]}"` : ""}>` : `<div class="missing">⚠ not found: ${esc(rel)}</div>`}
       <div class="img-tools">
-        ${list.length > 1 ? `<button data-i="left" title="Sang trái">‹</button><button data-i="right" title="Sang phải">›</button>` : ""}
-        <button data-i="rm" title="Bỏ ảnh này">✕</button>
+        ${list.length > 1 ? `<button data-i="left" title="Move left">‹</button><button data-i="right" title="Move right">›</button>` : ""}
+        <button data-i="rm" title="Remove this image">✕</button>
       </div></div>`).join("");
   fig.querySelectorAll(".shot").forEach(sh => {
     const k = +sh.dataset.k;
@@ -1260,7 +1263,7 @@ try {
   const k = (latex, extra = {}) => ({ latex, ...extra });
   const ins = (latex, insert, extra = {}) => ({ latex, insert, ...extra });
   window.mathVirtualKeyboard.layouts = [{
-    label: "Ký hiệu toán", displayEditToolbar: false, displayShiftedKeycaps: false,
+    label: "Math symbols", displayEditToolbar: false, displayShiftedKeycaps: false,
     rows: [
       [ "\\frac{#@}{#?}", "#@^{#?}", "#@_{#?}", "\\sqrt{#0}", ins("A^{T}", "#@^{T}"), ins("A^{-1}", "#@^{-1}"),
         ins("\\|x\\|", "\\left\\|#0\\right\\|"), ins("(\\,)", "\\left(#0\\right)"),
@@ -1286,7 +1289,7 @@ try {
     ],
   }];
   window.mathVirtualKeyboard.editToolbar = "none";
-} catch (e) { console.warn("Không cài được bàn phím gọn:", e); }
+} catch (e) { console.warn("Could not set up the compact keyboard:", e); }
 const kbWanted = () => localStorage.getItem("mathkb") !== "off";
 function openMath(ta) {
   if (ta.isContentEditable) return openMathCE(ta);
@@ -1405,7 +1408,7 @@ async function fetchModels(key) {
   do {
     const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000" + (page ? "&pageToken=" + encodeURIComponent(page) : ""), { headers: { "x-goog-api-key": key } });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.error?.message || r.statusText || "lỗi " + r.status);
+    if (!r.ok) throw new Error(j.error?.message || r.statusText || "error " + r.status);
     all.push(...(j.models || [])); page = j.nextPageToken || "";
   } while (page);
   /* chỉ giữ model đọc ảnh + viết chữ; bỏ loại chuyên tạo ảnh, giọng nói… */
@@ -1417,14 +1420,14 @@ function renderModels(pick) {
   const ids = (models || []).map(m => m.id), opt = (id, label) => `<option value="${esc(id)}">${newModels.has(id) ? "🆕 " : ""}${esc(id)}${label && label !== id ? " — " + esc(label) : ""}</option>`;
   const group = (name, f) => { const l = (models || []).filter(f); return l.length ? `<optgroup label="${name}">${l.map(m => opt(m.id, m.label)).join("")}</optgroup>` : ""; };
   const latest = m => /-latest$/.test(m.id), pre = m => !latest(m) && /preview|exp/.test(m.id);
-  $("#inModel").innerHTML = (ids.includes(pick) ? "" : opt(pick, models ? "không còn trong danh sách của Google" : "")) +
-    group("Tự cập nhật lên bản mới nhất", latest) + group("Phiên bản cố định", m => !latest(m) && !pre(m)) + group("Bản thử nghiệm", pre);
+  $("#inModel").innerHTML = (ids.includes(pick) ? "" : opt(pick, models ? "no longer in Google’s list" : "")) +
+    group("Always the newest", latest) + group("Fixed versions", m => !latest(m) && !pre(m)) + group("Preview versions", pre);
   $("#inModel").value = pick;
 }
 async function loadModels(key) {
   const req = ++modelReq, info = $("#modelInfo");
-  if (!key) { info.textContent = "Dán API key để tải danh sách model."; return; }
-  info.textContent = "Đang tải danh sách model…";
+  if (!key) { info.textContent = "Paste an API key to load the model list."; return; }
+  info.textContent = "Loading models…";
   try {
     const list = await fetchModels(key); if (req !== modelReq) return;
     models = list;
@@ -1433,8 +1436,8 @@ async function loadModels(key) {
     if (!known) localStorage.setItem("gemini_known", JSON.stringify(list.map(m => m.id)));
     $("#btnSettings").classList.toggle("has-new", newModels.size > 0);
     renderModels($("#inModel").value || getModel());
-    info.textContent = `${list.length} model dùng được với key này` + (newModels.size ? ` · ${newModels.size} model mới` : "") + ".";
-  } catch (e) { if (req === modelReq) info.textContent = "Không tải được danh sách: " + e.message; }
+    info.textContent = `${count(list.length, "model")} available with this key` + (newModels.size ? ` · ${newModels.size} new` : "") + ".";
+  } catch (e) { if (req === modelReq) info.textContent = "Could not load the list: " + e.message; }
 }
 function closeSettings() {
   if (models && newModels.size) { localStorage.setItem("gemini_known", JSON.stringify(models.map(m => m.id))); newModels.clear(); $("#btnSettings").classList.remove("has-new"); }
@@ -1461,16 +1464,16 @@ async function gemini(parts, schema) {
   let first;
   try { return await geminiCall(main, parts, schema); } catch (e) { if (!busy(e)) throw e; first = e; }
   if (first.status !== 429) {   // quá tải thường chỉ thoáng qua: thử lại một lần
-    setStatus(`${main} đang quá tải, thử lại…`); await wait(2000);
-    try { const out = await geminiCall(main, parts, schema); setStatus(dirty ? "● chưa lưu" : ""); return out; } catch (e) { if (!busy(e)) throw e; first = e; }
+    setStatus(`${main} is overloaded, retrying…`); await wait(2000);
+    try { const out = await geminiCall(main, parts, schema); setStatus(dirty ? "● unsaved" : ""); return out; } catch (e) { if (!busy(e)) throw e; first = e; }
   }
-  const why = first.status === 429 ? "hết hạn mức" : "quá tải";
+  const why = first.status === 429 ? "is out of quota" : "is overloaded";
   for (const m of await lighterModels(main)) {
-    setStatus(`${main} ${why}, đang dùng tạm ${m}…`);
-    try { const out = await geminiCall(m, parts, schema); aiNote = ` · AI dùng tạm ${m} vì ${main} ${why}`; setStatus((dirty ? "● chưa lưu" : "") + aiNote); return out; }
+    setStatus(`${main} ${why}, using ${m} for now…`);
+    try { const out = await geminiCall(m, parts, schema); aiNote = ` · AI used ${m} because ${main} ${why}`; setStatus((dirty ? "● unsaved" : "") + aiNote); return out; }
     catch (e) { if (!busy(e) && e.status !== 404) throw e; }
   }
-  setStatus(dirty ? "● chưa lưu" : "");
+  setStatus(dirty ? "● unsaved" : "");
   throw first;
 }
 async function geminiCall(model, parts, schema) {
@@ -1480,9 +1483,9 @@ async function geminiCall(model, parts, schema) {
   const j = await r.json().catch(() => ({}));
   if (!r.ok) {
     const m = j.error?.message || r.statusText;
-    throw Object.assign(new Error(r.status === 429 ? "Hết hạn mức Gemini (429). Đợi một lúc hoặc đổi model trong ⚙️.\n" + m
-      : r.status >= 500 ? "Gemini đang quá tải, model nhẹ hơn cũng chưa trả lời được. Đợi vài phút rồi thử lại.\n" + m
-      : r.status === 404 ? `Model “${model}” không dùng được nữa. Vào ⚙️ Gemini chọn model khác.\n` + m : m), { status: r.status });
+    throw Object.assign(new Error(r.status === 429 ? "Gemini quota reached (429). Wait a while or change the model in ⚙️.\n" + m
+      : r.status >= 500 ? "Gemini is overloaded and the lighter models could not answer either. Try again in a few minutes.\n" + m
+      : r.status === 404 ? `Model “${model}” is no longer available. Choose another one in ⚙️ Gemini.\n` + m : m), { status: r.status });
   }
   return JSON.parse(j.candidates[0].content.parts.map(p => p.text || "").join(""));
 }
@@ -1500,11 +1503,11 @@ function notesOfSection(s) {
   return out;
 }
 
-/* ✨ AI đặt tiêu đề (và chia mục nếu bài chưa có mục nào) */
+/* ✨ Add titles (và chia mục nếu bài chưa có mục nào) */
 $("#btnReviewAll").onclick = () => {
   const all = lec.blocks.filter(b => b.type === "note" && b.note.trim());
   const todo = all.filter(n => !n.check || (n.check.for && n.check.for !== hashStr(n.note)));
-  if (!todo.length) { if (confirm("Note nào cũng đã có nhận xét. Nhận xét lại tất cả?")) reviewNotes(all); return; }
+  if (!todo.length) { if (confirm("Every note already has a review. Review them all again?")) reviewNotes(all); return; }
   reviewNotes(todo);
 };
 $("#btnTitles").onclick = async () => {
@@ -1512,8 +1515,8 @@ $("#btnTitles").onclick = async () => {
   const notes = lec.blocks.filter(b => b.type === "note");
   const todo = notes.filter(n => !n.title || !n.title_vi);
   const noSections = !lec.blocks.some(b => b.type === "sec");
-  if (!todo.length && !noSections) { alert("Note nào cũng đã có tiêu đề rồi."); return; }
-  const btn = $("#btnTitles"); btn.disabled = true; btn.innerHTML = `<span class="spin"></span> Đang đặt tiêu đề…`;
+  if (!todo.length && !noSections) { alert("Every note already has a title."); return; }
+  const btn = $("#btnTitles"); btn.disabled = true; btn.innerHTML = `<span class="spin"></span> Adding titles…`;
   try {
     const batch = noSections ? notes : todo;
     for (let i = 0; i < batch.length; i += 12) {
@@ -1540,37 +1543,37 @@ Trả về đúng ${chunk.length} phần tử trong notes, theo đúng thứ t�
     }
     await save();
   } catch (e) { alert(e.message); }
-  btn.disabled = false; btn.textContent = "✨ AI đặt tiêu đề";
+  btn.disabled = false; btn.textContent = "✨ Add titles";
 };
 
 /* 🧠 Kiểm tra một mục — bảng bên phải, không che bàn phím toán */
 /* =============== AI nhận xét từng note =============== */
 const hashStr = s => { let h = 5381; for (const c of s || "") h = (h * 33 + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
-const REVIEW_LABEL = { understood: "Hiểu đúng", partial: "Hiểu một phần", misunderstood: "Chưa đúng" };
+const REVIEW_LABEL = { understood: "Understood", partial: "Partly understood", misunderstood: "Not quite right" };
 function reviewHtml(n) {
-  if (n._busy) return `<div class="review busy"><span class="spin"></span> Gemini đang đọc note này…</div>`;
+  if (n._busy) return `<div class="review busy"><span class="spin"></span> Gemini is reading this note…</div>`;
   const c = n.check; if (!c) return "";
   const stale = c.for && c.for !== hashStr(n.note);
   return `<div class="review ${c.verdict}">
-    <div class="rv-head"><span class="rv-dot"></span><b>Nhận xét của AI</b><span class="rv-verdict">${REVIEW_LABEL[c.verdict] || ""}</span>
-      ${stale ? `<span class="rv-stale">· note đã sửa sau lần nhận xét này</span>` : ""}
-      <span style="flex:1"></span><button class="flat" data-rv="again">Nhận xét lại</button><button class="flat" data-rv="x" title="Ẩn nhận xét">✕</button></div>
-    <div class="rv-body">${md(c.feedback)}</div></div>`;
+    <div class="rv-head"><span class="rv-dot"></span><b>AI review</b><span class="rv-verdict">${REVIEW_LABEL[c.verdict] || ""}</span>
+      ${stale ? `<span class="rv-stale">· note edited since this review</span>` : ""}
+      <span style="flex:1"></span><button class="flat" data-rv="again">Review again</button><button class="flat" data-rv="x" title="Delete review">✕</button></div>
+    <div class="rv-body">${md(enLabels(c.feedback))}</div></div>`;
 }
 function wireReview(el, n) {
   el.querySelector("[data-rv=again]")?.addEventListener("click", () => reviewNotes([n]));
-  el.querySelector("[data-rv=x]")?.addEventListener("click", () => { if (confirm("Xoá nhận xét này?")) { n.check = null; markDirty(); render(); } });
+  el.querySelector("[data-rv=x]")?.addEventListener("click", () => { if (confirm("Delete this review?")) { n.check = null; markDirty(); render(); } });
 }
 function sectionSummary(notes) {
   const c = { understood: 0, partial: 0, misunderstood: 0 };
   notes.forEach(n => n.check && c[n.check.verdict]++);
-  const t = [c.understood && `<span class="sum understood">${c.understood} đúng</span>`, c.partial && `<span class="sum partial">${c.partial} một phần</span>`, c.misunderstood && `<span class="sum misunderstood">${c.misunderstood} chưa đúng</span>`].filter(Boolean);
+  const t = [c.understood && `<span class="sum understood">${c.understood} understood</span>`, c.partial && `<span class="sum partial">${c.partial} partial</span>`, c.misunderstood && `<span class="sum misunderstood">${c.misunderstood} not right</span>`].filter(Boolean);
   return t.join("");
 }
 async function reviewNotes(notes) {
   if (needKey()) return;
   notes = notes.filter(n => n.note.trim());
-  if (!notes.length) { alert("Hãy viết phần giải thích trước, rồi AI mới nhận xét được."); return; }
+  if (!notes.length) { alert("Write your explanation first, then AI can review it."); return; }
   notes.forEach(n => n._busy = true); render();
   try {
     for (let i = 0; i < notes.length; i += 5) {
@@ -1592,7 +1595,7 @@ Trả về reviews đúng ${chunk.length} phần tử, theo đúng thứ tự no
             required: ["verdict", "dung", "sua", "mo_rong"] } } }, required: ["reviews"] });
       chunk.forEach((n, k) => {
         const v = r.reviews[k]; n._busy = false; if (!v) return;
-        const fb = [v.dung && `**Đúng:** ${v.dung}`, v.sua && `**Cần sửa / bổ sung:** ${v.sua}`, v.mo_rong && `**Mở rộng:** ${v.mo_rong}`].filter(Boolean).join("\n\n");
+        const fb = [v.dung && `**Correct:** ${v.dung}`, v.sua && `**To fix / add:** ${v.sua}`, v.mo_rong && `**Go further:** ${v.mo_rong}`].filter(Boolean).join("\n\n");
         n.check = { verdict: v.verdict, feedback: fb, for: hashStr(n.note) };
       });
       markDirty(); render();
@@ -1609,10 +1612,10 @@ $("#pClose").onclick = closePanel;
 async function checkSection(s) {
   if (needKey()) return;
   const notes = notesOfSection(s);
-  if (!notes.length) { alert("Mục này chưa có note nào."); return; }
+  if (!notes.length) { alert("This section has no notes yet."); return; }
   const body = $("#pBody"), foot = $("#pFoot");
-  $("#pTitle").textContent = "🧠 " + (s.title || (s.loose ? lec.title : "Mục chưa đặt tên"));
-  body.innerHTML = `<p class="muted"><span class="spin"></span> Gemini đang đọc ${notes.length} note của mục này…</p>`; foot.innerHTML = "";
+  $("#pTitle").textContent = "🧠 " + (s.title || (s.loose ? lec.title : "Untitled section"));
+  body.innerHTML = `<p class="muted"><span class="spin"></span> Gemini is reading ${count(notes.length, "note")}…</p>`; foot.innerHTML = "";
   openPanel();
   let qs;
   try {
@@ -1626,18 +1629,18 @@ Nếu phần giải thích có chỗ sai hay mơ hồ, hỏi trúng chỗ đó. 
     qs = r.questions.slice(0, 4);
   } catch (e) { body.innerHTML = `<p style="color:var(--bad); white-space:pre-wrap">⚠ ${esc(e.message)}</p>`; return; }
 
-  body.innerHTML = `<p class="muted">Trả lời bằng lời của bạn. Gõ <kbd>\\</kbd> hoặc <kbd>Ctrl</kbd>+<kbd>M</kbd> để chèn công thức.</p>` +
+  body.innerHTML = `<p class="muted">Answer in your own words. Type <kbd>\\</kbd> or <kbd>Ctrl</kbd>+<kbd>M</kbd> to insert a formula.</p>` +
     qs.map((q, k) => `<div class="q"><div class="qt">${k + 1}. ${md(q, true)}</div><textarea data-q="${k}"></textarea></div>`).join("");
   body.querySelectorAll("textarea").forEach(ta => {
     attachAC(ta); ta.addEventListener("input", () => acUpdate(ta));
     ta.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "m") { e.preventDefault(); openMath(ta); } });
   });
   body.querySelector("textarea").focus();
-  const go = document.createElement("button"); go.className = "primary"; go.textContent = "Nộp để Gemini chấm"; foot.append(go);
+  const go = document.createElement("button"); go.className = "primary"; go.textContent = "Submit for grading"; foot.append(go);
   go.onclick = async () => {
     const qa = qs.map((q, k) => ({ q, a: body.querySelector(`[data-q="${k}"]`).value.trim() })).filter(x => x.a);
-    if (!qa.length) { alert("Bạn chưa trả lời câu nào."); return; }
-    go.disabled = true; go.innerHTML = `<span class="spin"></span> Đang chấm…`;
+    if (!qa.length) { alert("You have not answered any question."); return; }
+    go.disabled = true; go.innerHTML = `<span class="spin"></span> Grading…`;
     try {
       const r = await gemini([{ text:
 `Bạn là gia sư. Học viên học "${lec.title}", mục "${s.title || "(cả bài)"}". Ghi chú của học viên ở dưới.
@@ -1651,8 +1654,8 @@ ${qa.map(x => "Hỏi: " + x.q + "\nTrả lời: " + x.a).join("\n\n")}
       s.check = { verdict: r.verdict, feedback: r.feedback, qa }; markDirty(); await save(); render();
       body.insertAdjacentHTML("beforeend", `<div class="check ${r.verdict}"><b>${VERDICT[r.verdict]}</b>${md(r.feedback)}</div>`);
       body.scrollTop = body.scrollHeight;
-      foot.innerHTML = ""; const ok = document.createElement("button"); ok.className = "primary"; ok.textContent = "Xong"; ok.onclick = closePanel; foot.append(ok);
-    } catch (e) { go.disabled = false; go.textContent = "Thử lại"; alert(e.message); }
+      foot.innerHTML = ""; const ok = document.createElement("button"); ok.className = "primary"; ok.textContent = "Done"; ok.onclick = closePanel; foot.append(ok);
+    } catch (e) { go.disabled = false; go.textContent = "Try again"; alert(e.message); }
   };
 }
 </script>

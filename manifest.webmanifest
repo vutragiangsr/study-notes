@@ -1,7 +1,7 @@
 {
   "name": "StudyBoard-DIY",
   "short_name": "StudyBoard",
-  "description": "Ghi chú bài giảng có Gemini kiểm tra hiểu bài",
+  "description": "Lecture notes with Gemini checking your understanding",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
