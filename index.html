@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Study Notes</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-small.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#0b0b0d">
+<meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="lib/katex/katex.min.css">
 <script src="lib/katex/katex.min.js"></script>
 <script src="lib/marked.umd.js"></script>
@@ -338,8 +338,8 @@
   .side-label { font-size:13px; font-weight:800; color:#5f6b85; padding:16px 18px 6px; }
   :is(.course button, .lecture, .card, .nav, .tabs button):focus-visible { outline:3px solid var(--acc); outline-offset:1px; }
   aside { width:270px; } body.side-hidden aside { margin-left:-271px; } .footbar { left:270px; }
-  .brand { font-weight:900; font-size:17px; display:flex; align-items:center; gap:10px; } .brand img { border-radius:9px; }
-  .bear { width:96px; height:96px; border-radius:24px; }
+  .brand { font-weight:900; font-size:17px; display:flex; align-items:center; gap:10px; } .brand img { border-radius:12px; box-shadow:0 1px 4px rgba(30,35,60,.16); }
+  .bear { width:150px; height:150px; }
   body.no-root :is(#searchBox, #navs, #courseBox) { display:none; }
   #searchBox { padding:4px 14px 8px; }
   #search { width:100%; border:1.5px solid #d5d8e0; background:#fff; border-radius:11px; padding:7px 12px; outline:none; font-weight:600; }
@@ -431,7 +431,7 @@
 <body class="no-root">
 
 <aside>
-  <div class="brand"><img src="icon.svg" alt="" width="36" height="36"><span>Study Notes</span><button class="icon" id="btnSettings" title="Gemini settings" aria-label="Gemini settings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8l1.6 2.6 3-.6.6 3 2.6 1.6-1.4 2.6 1.4 2.6-2.6 1.6-.6 3-3-.6L12 21.2l-1.6-2.6-3 .6-.6-3-2.6-1.6L5.600 12 4.200 9.400l2.600-1.600.600-3 3 .600z"/></svg></button></div>
+  <div class="brand"><img src="icon-small.png" alt="" width="48" height="48"><span>Study Notes</span><button class="icon" id="btnSettings" title="Gemini settings" aria-label="Gemini settings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8l1.6 2.6 3-.6.6 3 2.6 1.6-1.4 2.6 1.4 2.6-2.6 1.6-.6 3-3-.6L12 21.2l-1.6-2.6-3 .6-.6-3-2.6-1.6L5.600 12 4.200 9.400l2.600-1.600.600-3 3 .600z"/></svg></button></div>
   <div class="side-sec" id="folderBox"></div>
   <div id="searchBox"><input id="search" type="search" placeholder="Search" aria-label="Search all notes"></div>
   <div id="navs">
@@ -460,7 +460,7 @@
   </div>
   <div class="page" id="page">
     <div class="welcome">
-      <img class="bear" src="icon.svg" alt="">
+      <img class="bear" src="icon-512.png" alt="">
       <h2>Welcome 👋</h2>
       <p>Choose your notes folder: the one with all your courses, or an empty folder if you are just starting.</p>
       <div class="go"><button class="primary" id="btnReopen" hidden></button><button class="primary" id="btnOpen">📁 Open notes folder</button></div>
@@ -673,7 +673,7 @@ async function goLecture(slug, f) {
 function drawHome() {
   const page = $("#page"), q = fold($("#search").value.trim()); page.className = "page home";
   if (!index.length) {
-    page.innerHTML = `<div class="nothing"><img class="bear" src="icon.svg" alt=""><h1>Create your first course</h1><p>A course is a group of lectures, for example “MIT 18.06 Linear Algebra”.</p><button class="primary" id="goCourse">＋ New course</button></div>`;
+    page.innerHTML = `<div class="nothing"><img class="bear" src="icon-512.png" alt=""><h1>Create your first course</h1><p>A course is a group of lectures, for example “MIT 18.06 Linear Algebra”.</p><button class="primary" id="goCourse">＋ New course</button></div>`;
     $("#goCourse").onclick = () => openNew(""); return;
   }
   const c = view.kind === "course" && index.find(x => x.slug === view.slug), all = allLectures(), byNew = (a, b) => b.mod - a.mod;
