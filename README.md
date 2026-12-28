@@ -36,7 +36,7 @@ Bấm **＋** cạnh chữ **Courses**, gõ tên môn và tên bài, rồi bấm
 ### 4. Viết note đầu tiên
 
 1. Chụp một vùng màn hình bài giảng:
-   - **Mac:** <kbd>⌘</kbd>+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>4</kbd> (phải có <kbd>Ctrl</kbd> thì ảnh mới dán được)
+   - **Mac:** <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>4</kbd>. Cần chỉnh một lần trước khi dùng: nhấn <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>5</kbd> → **Options** → chọn **Clipboard**, để ảnh chụp xong là dán được ngay
    - **Windows:** <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>
 2. Quay lại app, dán bằng <kbd>⌘</kbd>+<kbd>V</kbd> (Mac) hoặc <kbd>Ctrl</kbd>+<kbd>V</kbd> (Windows). App tạo note mới có ảnh.
 3. Viết lại ý chính bằng lời của bạn.
@@ -117,6 +117,6 @@ My Notes/
 | "… is a single course" | Bạn chọn nhầm thư mục của một môn. Chọn thư mục bên ngoài nó |
 | "… has no Study Notes files" | Thư mục có file khác nhưng chưa có ghi chú. Bấm **Cancel** để chọn lại, hoặc **OK** để bắt đầu ở đó |
 | Không thấy ghi chú cũ | Bấm tên thư mục ở cột trái và chọn đúng thư mục |
-| Mac dán không ra ảnh | Chụp lại, nhớ giữ cả <kbd>Ctrl</kbd> |
+| Mac dán không ra ảnh | Nhấn <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>5</kbd> → **Options** → chọn **Clipboard**, rồi chụp lại |
 | App vẫn là bản cũ | Tắt hẳn app rồi mở lại. Có nút **App update available** thì bấm vào |
 | AI báo lỗi | Kiểm tra key trong **⚙️**; nếu hết lượt thì đợi rồi thử lại, hoặc chọn model khác |
