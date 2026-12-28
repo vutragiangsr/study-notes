@@ -356,6 +356,10 @@
   .course .dot { background:none; padding:10px 4px 10px 12px; display:flex; }
   .course .dot::before { content:""; width:15px; height:15px; border-radius:50%; background:var(--c); transition:transform .12s; }
   .course .dot:hover::before { transform:scale(1.25); }
+  #coursePop { position:fixed; inset:auto; margin:0; border:0; padding:12px; border-radius:14px; background:#fff; box-shadow:0 8px 30px rgba(30,35,60,.20); grid-template-columns:repeat(4,34px); gap:10px; }
+  #coursePop:popover-open { display:grid; }
+  #coursePop button { width:34px; height:34px; padding:0; border-radius:50%; background:var(--cb); border:2px solid var(--c); color:#33343f; font-weight:800; transition:transform .12s; }
+  #coursePop button:hover { transform:scale(1.12); }
   .course .c-name { flex:1; min-width:0; background:none; text-align:left; padding:9px 12px 9px 6px; font-size:14.5px; color:#33343f; display:flex; gap:8px; }
   .course .c-name span:first-child { flex:1; overflow-wrap:anywhere; }
   .course .c-name span:last-child { opacity:.75; font-size:13px; }
@@ -421,7 +425,7 @@
     .sec { break-after:avoid; margin-top:20pt; }
     .note { break-inside:avoid; padding:8pt 0; }
     figure img { width:auto !important; max-height:120mm; box-shadow:none !important; }
-    .add-more, #viewer, .etools, .rv-head button, .rv-stale, #colorPop { display:none !important; }
+    .add-more, #viewer, .etools, .rv-head button, .rv-stale, #colorPop, #coursePop { display:none !important; }
     .callout.editing { box-shadow:none; }
     .review { break-inside:avoid; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     .note { margin:0; padding:8pt 0; background:none !important; }
@@ -631,6 +635,24 @@ async function buildIndex() {
 const allLectures = () => index.flatMap(c => c.lectures.map(l => ({ ...l, slug: c.slug, course: c.title })));
 const openSlug = () => lec ? courseSlug : view.kind === "course" ? view.slug : null;
 
+/* bảng chọn màu cho khoá: bấm ra ngoài hoặc Esc là đóng */
+const COLOR_NAMES = ["Yellow", "Green", "Blue", "Pink", "Purple", "Peach", "Teal", "Gray"];
+const coursePop = document.createElement("div"); coursePop.id = "coursePop"; coursePop.popover = "auto"; coursePop.setAttribute("role", "group"); coursePop.setAttribute("aria-label", "Course color"); document.body.append(coursePop);
+$("#courseList").addEventListener("scroll", () => { if (coursePop.matches(":popover-open")) coursePop.hidePopover(); });
+function pickColor(slug, dot) {
+  const now = colors[slug] % PALETTE.length; coursePop.dataset.s = slug;
+  coursePop.innerHTML = PALETTE.map(([c, b], i) => `<button style="--c:${c};--cb:${b}" title="${COLOR_NAMES[i]}" aria-label="${COLOR_NAMES[i]}" aria-pressed="${i === now}">${i === now ? "✓" : ""}</button>`).join("");
+  coursePop.showPopover();
+  const d = dot.getBoundingClientRect(), p = coursePop.getBoundingClientRect();
+  coursePop.style.left = Math.min(d.left + 8, innerWidth - p.width - 8) + "px";
+  coursePop.style.top = (d.bottom + 4 + p.height > innerHeight ? d.top - p.height - 4 : d.bottom + 4) + "px";
+  [...coursePop.children].forEach((b, i) => b.onclick = () => {
+    colors[slug] = i; localStorage.setItem("courseColors", JSON.stringify(colors)); coursePop.hidePopover(); drawSide(); if (!lec) drawHome();
+    [...document.querySelectorAll(".course")].find(e => e.dataset.s === slug)?.querySelector(".dot").focus({ preventScroll: true });
+  });
+  coursePop.children[now].focus({ preventScroll: true });
+}
+
 function drawSide() {
   const all = allLectures(), cur = openSlug();
   $("#cntAll").textContent = all.length || ""; $("#cntFav").textContent = all.filter(l => favs.has(favKey(l.slug, l.f))).length || "";
@@ -643,7 +665,9 @@ function drawSide() {
   box.querySelectorAll(".course").forEach(e => {
     const slug = e.dataset.s;
     e.querySelector(".c-name").onclick = () => goHome({ kind: "course", slug });
-    e.querySelector(".dot").onclick = () => { colors[slug] = (colors[slug] + 1) % PALETTE.length; localStorage.setItem("courseColors", JSON.stringify(colors)); drawSide(); if (!lec) drawHome(); };
+    const dot = e.querySelector(".dot"); let wasOpen = false;
+    dot.onpointerdown = () => { wasOpen = coursePop.matches(":popover-open") && coursePop.dataset.s === slug; };
+    dot.onclick = () => { if (wasOpen) { wasOpen = false; coursePop.hidePopover(); } else pickColor(slug, dot); };
   });
   box.querySelectorAll(".lecture[data-f]").forEach(e => e.onclick = () => { if (!lec || e.dataset.f !== lectureFile) goLecture(cur, e.dataset.f); });
   const add = $("#btnNewLecture"); if (add) add.onclick = () => openNew(cur);
