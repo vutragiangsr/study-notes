@@ -352,7 +352,7 @@
 <body>
 
 <aside>
-  <div class="brand">📒 StudyBoard-DIY <span style="font-weight:400;color:#8c959f;font-size:12px">v10</span></div>
+  <div class="brand">📒 StudyBoard-DIY <span style="font-weight:400;color:#8c959f;font-size:12px">v11</span></div>
   <div class="side-sec" id="folderBox"></div>
   <div class="side-label">Courses <button class="flat" id="btnNewCourse" title="Add course" hidden>＋</button></div>
   <div class="side-sec"><select id="selCourse" disabled><option>—</option></select></div>
@@ -575,9 +575,11 @@ async function saveMarkdown() {
   if (text !== old) await writeFile(dir, name, text);
   return true;
 }
-function plainMd(src) {   // chữ màu → chữ đậm, một dấu xuống dòng → ngắt dòng thật
+/* GitHub bỏ chữ màu: thay bằng chấm cùng màu + chữ đậm */
+const DOT = { red: "🔴", orange: "🟠", green: "🟢", blue: "🔵", purple: "🟣" };
+function plainMd(src) {   // một dấu xuống dòng → ngắt dòng thật
   const t = (src || "").trim()
-    .replace(/<span data-c="[a-z]+">([\s\S]*?)<\/span>/g, (_, x) => x.includes("**") ? x : `**${x}**`)
+    .replace(/<span data-c="([a-z]+)">([\s\S]*?)<\/span>/g, (_, c, x) => (DOT[c] ? DOT[c] + " " : "") + (x.includes("**") ? x : `**${x}**`))
     .replace(/<mark data-c="[a-z]+">/g, "<mark>");
   let inMath = false; const lines = t.split("\n");
   return lines.map((l, i) => {
@@ -598,7 +600,7 @@ function toMarkdown() {
   for (const b of lec.blocks) {
     if (b.type === "sec") { out.push(`## ${b.title || "Untitled section"}`, ...vi(b), ...check(b.check, "Section quiz")); continue; }
     out.push(`### ${b.title || "(untitled)"}`, ...vi(b), ...b.images.map(i => `![](${encodeURI(i)})`));
-    if (b.note.trim()) out.push(plainMd(b.note));
+    if (b.note.trim()) out.push(box("NOTE", plainMd(b.note)));
     out.push(...check(b.check, "AI review"));
   }
   return out.join("\n\n") + "\n";
